@@ -6,6 +6,7 @@ try {
   console.log("Conectado:", resultado.rows[0].now);
 } catch (error) {
   console.error("Error al conectar:", error);
+  process.exitCode = 1; // el programa termina avisando de que ha fallado
 } finally {
   await pool.end(); // en un script se cierra el pool para que el programa pueda terminar
 }
