@@ -1,0 +1,68 @@
+// Modelo de servicios: un método por cada consulta.
+// No sabe nada de req ni de resp, así el SQL no se mezcla con Express.
+import { pool } from "../config/db.js";
+import { serviciosQueries } from "../bbdd/consultas.js";
+
+export const servicioModel = {
+  /**
+   * Trae todos los servicios.
+   * @returns {Promise<object[]>} Lista de servicios (vacía si no hay ninguno).
+   */
+  async getAllServices() {
+    const { rows } = await pool.query(serviciosQueries.getAllServices);
+    return rows;
+  },
+
+  /**
+   * Busca servicios por su nombre exacto.
+   * @param {string} nombre
+   * @returns {Promise<object[]>} Los que se llamen así (lista vacía si ninguno).
+   */
+  async getServicesByName(nombre) {
+    const { rows } = await pool.query(serviciosQueries.getServicesByName, [nombre]);
+    return rows;
+  },
+
+  /**
+   * Busca un servicio por su id.
+   * @param {string} id
+   * @returns {Promise<object|null>} El servicio, o null si no existe.
+   */
+  async getServiceById(id) {
+    const { rows } = await pool.query(serviciosQueries.getServiceById, [id]);
+    return rows[0] || null;
+  },
+
+  /**
+   * Crea un servicio.
+   * @param {string} nombre
+   * @param {string} [descripcion]
+   * @returns {Promise<object>} El servicio creado, ya con su id.
+   */
+  async createService(nombre, descripcion) {
+    const { rows } = await pool.query(serviciosQueries.createService, [nombre, descripcion]);
+    return rows[0];
+  },
+
+  /**
+   * Cambia un servicio. Lo que no se envía se queda como estaba.
+   * @param {string} id
+   * @param {string} [nombre]
+   * @param {string} [descripcion]
+   * @returns {Promise<object|null>} El servicio cambiado, o null si no existe.
+   */
+  async updateServiceById(id, nombre, descripcion) {
+    const { rows } = await pool.query(serviciosQueries.updateServiceById, [nombre, descripcion, id]);
+    return rows[0] || null;
+  },
+
+  /**
+   * Borra un servicio.
+   * @param {string} id
+   * @returns {Promise<object|null>} El servicio borrado, o null si no existía.
+   */
+  async deleteServiceById(id) {
+    const { rows } = await pool.query(serviciosQueries.deleteServiceById, [id]);
+    return rows[0] || null;
+  }
+};
