@@ -23,6 +23,7 @@ src/
   controllers/         comprueban los datos y eligen el código de respuesta
   routes/              verbo y camino de cada operación
   utils/               validaciones y respuestas que se usan en varios sitios
+docs/                  pruebas hechas en pgAdmin y Postman, con capturas
 ```
 
 ## Cómo viaja una petición
@@ -58,8 +59,33 @@ Ejemplo de Body para POST y PUT (formato raw, JSON):
 - **409** ya hay uno con ese nombre
 - **500** error del servidor (el detalle se ve en la terminal)
 
+## Decisiones de diseño
+| Decisión | Por qué |
+|---|---|
+| Capas: ruta → controlador → modelo → consulta | Cada parte hace una sola cosa: si cambia el SQL, no se toca Express |
+| `Pool` en lugar de `Client` | Una API recibe varias peticiones a la vez y el Pool reutiliza conexiones |
+| Consultas aparte y con `$1`, `$2` | Se evita la inyección SQL y se leen juntas |
+| El mismo nombre en consulta, modelo y controlador | Se sigue una petición de principio a fin sin perderse |
+| Un modelo y un controlador por recurso | Se entienden por separado; lo común está en `utils` |
+| Los datos se comprueban en el controlador | Un dato mal es un fallo de quien pide (400), no del servidor (500) |
+| `UNIQUE` en `nombre` | La base impide repetidos y la API lo traduce a 409 |
+| `PUT` cambia solo lo que se envía | `COALESCE` conserva el resto. En sentido estricto, un cambio parcial es un `PATCH` |
+| `RETURNING *` | Devuelve la fila sin otra consulta y, si no hay fila, se contesta 404 |
+| `helmet` y manejador de errores | Cabeceras de seguridad y respuestas que no enseñan rutas internas |
+| Contraseña en `.env` | No se sube a GitHub |
+
+## Lo que todavía no hace
+- No tiene inicio de sesión.
+- `Diseño web` y `diseño web` cuentan como nombres distintos.
+- Una ruta que no existe contesta la página 404 de Express, no un JSON.
+- Las listas se devuelven enteras, sin paginar.
+- El usuario, el servidor y la base están escritos en `db.js`; en un despliegue irían en variables de entorno.
+- `getServicesByName` y `getProductsByName` no tienen ruta propia.
+
 ## Pruebas con Postman
 Importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. Si el puerto no es 3000, cambiar la variable `base` de la colección.
+
+Los resultados y las capturas están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Nombres
 Verbo + recurso (en singular si es uno y en plural si son varios) y, si hace falta, `By` + el criterio. Se usa el mismo nombre en la consulta, en el modelo y en el controlador.

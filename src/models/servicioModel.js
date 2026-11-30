@@ -1,5 +1,6 @@
 // Modelo de servicios: un método por cada consulta.
 // No sabe nada de req ni de resp, así el SQL no se mezcla con Express.
+// rows[0] || null: así el controlador sabe que el id no existe y contesta 404.
 import { pool } from "../config/db.js";
 import { serviciosQueries } from "../bbdd/consultas.js";
 

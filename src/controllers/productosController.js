@@ -1,4 +1,6 @@
 // Controlador de productos: misma estructura que el de servicios.
+// Se parecen a propósito: cada recurso se entiende y se cambia por separado.
+// Lo que es igual (validaciones y respuestas de error) está en utils.
 import { productoModel } from "../models/productoModel.js";
 import { esIdValido, esNombreValido, esDescripcionValida } from "../utils/validaciones.js";
 import { contestarIdNoValido, contestarNoExiste, contestarError } from "../utils/respuestas.js";

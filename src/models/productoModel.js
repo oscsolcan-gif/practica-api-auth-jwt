@@ -1,4 +1,5 @@
 // Modelo de productos: igual que el de servicios, sobre la tabla productos.
+// Va en su propio fichero para cambiar productos sin tocar servicios.
 import { pool } from "../config/db.js";
 import { productosQueries } from "../bbdd/consultas.js";
 

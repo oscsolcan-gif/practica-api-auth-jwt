@@ -5,6 +5,7 @@ import { servicioModel } from "../models/servicioModel.js";
 import { esIdValido, esNombreValido, esDescripcionValida } from "../utils/validaciones.js";
 import { contestarIdNoValido, contestarNoExiste, contestarError } from "../utils/respuestas.js";
 
+// Se usa en los mensajes de error que comparten los dos controladores
 const RECURSO = "servicio";
 
 /**

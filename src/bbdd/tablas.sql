@@ -3,6 +3,8 @@
 -- 2) Abrir una consulta sobre api_node_pg y ejecutar lo de abajo.
 -- En PostgreSQL la estructura se define en la base de datos, no en el código (tema 3.7.b).
 
+-- SERIAL: la base pone el id sola. VARCHAR(150): un nombre es corto.
+-- TEXT: la descripción puede ser larga.
 -- UNIQUE impide dos filas con el mismo nombre (la API contesta 409)
 CREATE TABLE IF NOT EXISTS servicios (
   id SERIAL PRIMARY KEY,
