@@ -140,11 +140,20 @@ Ejemplo de Body para POST y PUT (formato raw, JSON):
 | Contraseña en `.env` | No se sube a GitHub |
 
 ## Lo que todavía no hace
-- No tiene inicio de sesión: quien conozca la dirección puede crear y borrar. No guarda datos personales.
+- No tiene inicio de sesión: quien conozca la dirección puede leer, crear, editar y borrar. Es una decisión consciente: el ejercicio no pedía autenticación y los datos son de prueba, sin datos personales. CORS no lo evita, porque solo limita lo que lee un navegador y Postman o `curl` llaman igual (ver [docs/CORS.md](docs/CORS.md)).
 - `Diseño web` y `diseño web` cuentan como nombres distintos.
 - Una ruta que no existe contesta la página 404 de Express, no un JSON.
 - Las listas se devuelven enteras, sin paginar.
 - `getServicesByName` y `getProductsByName` no tienen ruta propia.
+
+### Cómo se corregiría en la próxima versión
+Con lo que explica el tema 3.10 (JWT), sin cambiar las rutas actuales de lectura:
+1. Crear la tabla `usuarios` y guardar la contraseña cifrada con `bcrypt`, nunca en claro.
+2. Añadir las rutas `POST /auth/new` (registro) y `POST /auth` (inicio de sesión), que devuelven un token firmado con `jsonwebtoken`.
+3. Guardar la clave de firma del token como variable de entorno (`JWT_SECRET`), como el resto de claves.
+4. Escribir el middleware `validarJWT`: sin token contesta **401**, con token no válido también, y con token válido pasa al controlador con `next()`.
+5. Ponerlo delante de `POST`, `PUT` y `DELETE`, y dejar `GET` público. Más adelante se podría separar por roles (el ejemplo `isAdmin` de clase).
+6. Añadir a `docs/swagger.json` el esquema de seguridad `bearerAuth` y a la colección de Postman los casos «sin token» (401) y «con token» (200).
 
 ## Pruebas con Postman
 Importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. Contra la API publicada, cambiar la variable `raiz` de la colección por `https://practica-api-postgresql.vercel.app` (sin barra final) y guardar. La colección crea sus propios datos y los borra al terminar.
