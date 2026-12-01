@@ -8,6 +8,7 @@ API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, pa
 | Documentación Swagger | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
 | Documentación del código (JSDoc) | Ya generada en [docs/jsdoc](docs/jsdoc/index.html) (se abre descargándola); se rehace con `npm run docs` |
 | CORS: para qué sirve, configuración y prompts | [docs/CORS.md](docs/CORS.md) |
+| Cómo se trabajó con IA: plan, construcción y errores | [docs/PROCESO-CON-IA.md](docs/PROCESO-CON-IA.md) |
 | Base de datos | Supabase (PostgreSQL), Frankfurt |
 | Back | Vercel, Frankfurt ([por qué no Render](#por-qué-el-back-está-en-vercel-y-no-en-render)) |
 
