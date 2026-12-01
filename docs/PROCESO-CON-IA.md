@@ -1,6 +1,11 @@
 # Cómo se trabajó con IA
 
-El ejercicio pedía entender **qué se le pide a la IA, cómo y por qué**. Este documento cuenta cómo se hizo el 01-12-2026, con ejemplos reales de cada ciclo de **plan** y de **construcción**.
+El ejercicio pedía entender **qué se le pide a la IA, cómo y por qué**. Este documento cuenta cómo se hizo el 01-12-2026, con ejemplos reales de cada ciclo de **plan** y de **construcción**, y cómo encaja con lo visto en clase (temas 5.1 y 5.2).
+
+## Con qué se hizo
+- **Herramienta:** Claude Code, un agente de IA de Anthropic, usado desde su aplicación de escritorio.
+- **Modelo:** Claude Sonnet 5.5, con esfuerzo alto, según consta en los registros de las sesiones de trabajo del 30-11 y del 01-12.
+- **Uso:** interactivo. El agente trabajaba a la vista, paso a paso, y la persona aprobaba cada cambio importante y cada subida.
 
 ## 1. Reparto de papeles
 | La IA | La persona |
@@ -41,7 +46,27 @@ La lección que se repite: **una prueba en un entorno simulado no sustituye a la
 - **CORS:** permitido y bloqueado vistos en el navegador en local; en la API publicada se comprobó la petición previa (`OPTIONS`, 204).
 - **Seguridad:** ninguna clave en el repositorio ni en la documentación; las variables están en Vercel.
 
-## 6. Qué haría distinto la próxima vez
+## 6. Cómo se gobierna el trabajo (el concepto)
+Lo que se hizo aquí sigue un método que se puede resumir en cinco ideas:
+1. **Plan escrito antes de ejecutar**, con el punto de partida comprobado.
+2. **Cada decisión razonada:** se acepta (VA), se aparca (NEVERA) o se descarta (FUERA), con lo que gana y lo que cuesta.
+3. **Una fase cada vez, con su prueba:** no se pasa a la siguiente con la anterior en rojo.
+4. **El humano manda:** decide, aprueba cada subida y teclea las claves.
+5. **Antes de decir «entregado» se comprueba en el destino**, y cada fallo encontrado se anota para no repetirlo.
+
+## 7. Cómo encaja con lo visto en clase (temas 5.1 y 5.2)
+| Lo que enseña la clase | En este ejercicio |
+|---|---|
+| **Pirámide de autonomía (5.2):** el agente es el nivel de más autonomía | Se usó un agente, de forma interactiva y no en segundo plano |
+| **«La IA propone, el humano dispone» (5.2):** el trabajo del agente termina en una revisión humana | Cada subida a GitHub llevó el OK de la persona, y el envío en el campus lo hizo ella |
+| **Soberanía técnica y director de orquesta (5.1 y 5.2)** | La persona fijó las reglas y el plan, y decidió en cada desvío (Render por Vercel, sin manejador de errores, qué se sube) |
+| **Verificación crítica (5.1, punto 4):** la IA puede equivocarse y la persona valida | Banco de pruebas, newman contra la API publicada, clon limpio de GitHub; así se encontraron dos fallos propios |
+| **Prompts con rol, contexto, tarea y formato (5.1)** | Se aplicaron en la documentación de CORS ([docs/CORS.md](CORS.md), sección 5), reconstruidos de lo pedido en la sesión |
+| **Aprendizaje activo, método socrático y «lucha productiva» (5.1)** | **No se hizo así.** Aquí el agente escribió casi todo el código y la documentación |
+
+Ese último punto es la diferencia más grande con lo que se enseña, y el tema 5.1 la nombra: la «ilusión de competencia», creer que se entiende algo porque la IA lo ha hecho. Lo siguiente es entender cada pieza (CORS, Swagger, JSDoc, la conexión con la base, la colección) para poder explicarla sin la IA.
+
+## 8. Qué haría distinto la próxima vez
 - Probar el despliegue real antes de dar por buena una simulación.
 - Revisar el `.gitignore` al empezar, no al final.
 - Si algo pide tarjeta, decidir la alternativa en el plan y no a mitad del trabajo.
