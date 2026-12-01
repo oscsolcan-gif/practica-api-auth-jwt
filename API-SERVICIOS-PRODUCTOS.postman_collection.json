@@ -5,8 +5,12 @@
   },
   "variable": [
     {
+      "key": "raiz",
+      "value": "http://localhost:3000"
+    },
+    {
       "key": "base",
-      "value": "http://localhost:3000/api/v1"
+      "value": "{{raiz}}/api/v1"
     },
     {
       "key": "idServicio",
@@ -695,6 +699,138 @@
         "url": "{{base}}/productos/{{idProducto}}",
         "header": []
       }
+    },
+    {
+      "name": "DOC Y CORS: la documentación Swagger responde",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{raiz}}/api-docs/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Es la página de Swagger\", () => pm.expect(pm.response.text()).to.include(\"swagger-ui\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DOC Y CORS: la dirección principal lleva a la documentación",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{raiz}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado 302\", () => pm.response.to.have.status(302));",
+              "pm.test(\"Redirige a /api-docs/\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api-docs/\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DOC Y CORS: petición previa OPTIONS desde otra web",
+      "request": {
+        "method": "OPTIONS",
+        "url": "{{base}}/servicios/1",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://otra-web.example"
+          },
+          {
+            "key": "Access-Control-Request-Method",
+            "value": "DELETE"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Autoriza el origen\", () => pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.be.oneOf([\"*\", \"http://otra-web.example\"]));",
+              "pm.test(\"Autoriza DELETE\", () => pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.include(\"DELETE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DOC Y CORS: un error también lleva la cabecera CORS",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/abc",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://otra-web.example"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Lleva Access-Control-Allow-Origin\", () => pm.response.to.have.header(\"Access-Control-Allow-Origin\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DOC Y CORS: un JSON mal escrito no enseña rutas internas",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"x\", }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Sin rutas ni traza\", () => pm.expect(pm.response.text()).to.not.match(/node_modules|    at |SyntaxError/));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
