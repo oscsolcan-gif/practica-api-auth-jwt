@@ -4,7 +4,7 @@
 
 **Como para 10 años.** Mi API es una casa que guarda datos. Una página web es alguien que viene de otra casa a pedirlos. El navegador hace de mensajero: solo le deja leer la respuesta si mi casa ha puesto una nota que diga «a ti te dejo». Esa nota es la cabecera `Access-Control-Allow-Origin`, y quien la escribe es **CORS**.
 
-**Con las palabras de clase.** Un **origen** es protocolo, dominio y puerto: `http://localhost:5500` y `http://localhost:3000` son distintos porque cambia el puerto. El navegador aplica la [política del mismo origen](https://developer.mozilla.org/es/docs/Web/Security/Same-origin_policy) y CORS son las cabeceras con las que el servidor autoriza a otro. Antes de un `DELETE`, un `PUT` o un Body en JSON, pregunta primero con una petición `OPTIONS` (*preflight*).
+**Con más precisión.** Un **origen** es protocolo, dominio y puerto: `http://localhost:5500` y `http://localhost:3000` son distintos porque cambia el puerto. El navegador aplica la [política del mismo origen](https://developer.mozilla.org/es/docs/Web/Security/Same-origin_policy) y CORS son las cabeceras con las que el servidor autoriza a otro. Antes de un `DELETE`, un `PUT` o un Body en JSON, pregunta primero con una petición `OPTIONS` (*preflight*).
 
 **Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación, que esta práctica no tiene.
 
