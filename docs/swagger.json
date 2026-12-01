@@ -1,0 +1,996 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de servicios y productos",
+    "version": "1.1.0",
+    "description": "API REST con Node.js, Express y PostgreSQL. No tiene inicio de sesión: es una práctica y no guarda datos personales."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "El mismo servidor que sirve esta página"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Servicios"
+    },
+    {
+      "name": "Productos"
+    }
+  ],
+  "paths": {
+    "/servicios": {
+      "get": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "getAllServices",
+        "summary": "Traer todos los servicios",
+        "responses": {
+          "200": {
+            "description": "Lista ordenada por id; puede estar vacía",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Elemento"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Recibiendo servicios",
+                  "data": [
+                    {
+                      "id": 1,
+                      "nombre": "Diseño web",
+                      "descripcion": "Hacemos tu página web"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "createService",
+        "summary": "Crear un servicio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementoNuevo"
+              },
+              "example": {
+                "nombre": "Diseño web",
+                "descripcion": "Hacemos tu página web"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "servicio": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Servicio creado",
+                  "servicio": {
+                    "id": 1,
+                    "nombre": "Diseño web",
+                    "descripcion": "Hacemos tu página web"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o no son válidos. Si el JSON está mal escrito, el 400 lo da Express sin cuerpo JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Revisa los datos: nombre (obligatorio, hasta 150 letras) y descripcion (texto)"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya hay uno con ese nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El servicio ya existe"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/servicios/{id}": {
+      "get": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "getServiceById",
+        "summary": "Traer un servicio",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "servicio": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Servicio encontrado",
+                  "servicio": {
+                    "id": 1,
+                    "nombre": "Diseño web",
+                    "descripcion": "Hacemos tu página web"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El id no es un entero positivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El id no es válido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el servicio"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "updateServiceById",
+        "summary": "Editar un servicio",
+        "description": "Solo cambia los campos que se envían.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementoCambios"
+              },
+              "example": {
+                "nombre": "Diseño web",
+                "descripcion": "Hacemos tu página web"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cambiado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "servicio": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Servicio cambiado",
+                  "servicio": {
+                    "id": 1,
+                    "nombre": "Diseño web",
+                    "descripcion": "Hacemos tu página web"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Id o datos no válidos, o no se envía ningún campo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay nada que cambiar: envía nombre o descripcion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el servicio"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya hay uno con ese nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El servicio ya existe"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "deleteServiceById",
+        "summary": "Eliminar un servicio",
+        "description": "Devuelve lo que se ha borrado.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Borrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "servicio": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Servicio borrado",
+                  "servicio": {
+                    "id": 1,
+                    "nombre": "Diseño web",
+                    "descripcion": "Hacemos tu página web"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El id no es un entero positivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El id no es válido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el servicio"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/productos": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "getAllProducts",
+        "summary": "Traer todos los productos",
+        "responses": {
+          "200": {
+            "description": "Lista ordenada por id; puede estar vacía",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Elemento"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Recibiendo productos",
+                  "data": [
+                    {
+                      "id": 1,
+                      "nombre": "Teclado",
+                      "descripcion": "Teclado mecánico"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "createProduct",
+        "summary": "Crear un producto",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementoNuevo"
+              },
+              "example": {
+                "nombre": "Teclado",
+                "descripcion": "Teclado mecánico"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "producto": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Producto creado",
+                  "producto": {
+                    "id": 1,
+                    "nombre": "Teclado",
+                    "descripcion": "Teclado mecánico"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o no son válidos. Si el JSON está mal escrito, el 400 lo da Express sin cuerpo JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Revisa los datos: nombre (obligatorio, hasta 150 letras) y descripcion (texto)"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya hay uno con ese nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El producto ya existe"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/productos/{id}": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "getProductById",
+        "summary": "Traer un producto",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "producto": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Producto encontrado",
+                  "producto": {
+                    "id": 1,
+                    "nombre": "Teclado",
+                    "descripcion": "Teclado mecánico"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El id no es un entero positivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El id no es válido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el producto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "updateProductById",
+        "summary": "Editar un producto",
+        "description": "Solo cambia los campos que se envían.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementoCambios"
+              },
+              "example": {
+                "nombre": "Teclado",
+                "descripcion": "Teclado mecánico"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cambiado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "producto": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Producto cambiado",
+                  "producto": {
+                    "id": 1,
+                    "nombre": "Teclado",
+                    "descripcion": "Teclado mecánico"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Id o datos no válidos, o no se envía ningún campo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay nada que cambiar: envía nombre o descripcion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el producto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya hay uno con ese nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El producto ya existe"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "deleteProductById",
+        "summary": "Eliminar un producto",
+        "description": "Devuelve lo que se ha borrado.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Borrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "producto": {
+                      "$ref": "#/components/schemas/Elemento"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Producto borrado",
+                  "producto": {
+                    "id": 1,
+                    "nombre": "Teclado",
+                    "descripcion": "Teclado mecánico"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El id no es un entero positivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "El id no es válido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay nada con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el producto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Entero positivo",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "schemas": {
+      "Elemento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Texto libre"
+          }
+        }
+      },
+      "ElementoNuevo": {
+        "type": "object",
+        "required": [
+          "nombre"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Texto libre",
+            "default": "Sin descripción"
+          }
+        }
+      },
+      "ElementoCambios": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Texto libre"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": false
+          },
+          "msg": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

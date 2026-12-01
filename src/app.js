@@ -1,36 +1,44 @@
-// Servidor: prepara Express, monta las rutas y se pone a escuchar.
-// La conexión con la base no se abre aquí: pg la abre en la primera consulta.
+/**
+ * Servidor: prepara Express, publica la documentación, monta las rutas y escucha.
+ * La conexión con la base no se abre aquí: pg la abre en la primera consulta.
+ * Los middlewares se ejecutan en el orden en el que se escriben.
+ * @module app
+ */
 import "dotenv/config";
+import { readFileSync } from "node:fs";
 import express from "express";
 import helmet from "helmet";
+import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+import { opcionesCors } from "./config/cors.js";
 import serviciosRoutes from "./routes/serviciosRoutes.js";
 import productosRoutes from "./routes/productosRoutes.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(helmet());       // añade cabeceras de seguridad, por eso va antes de las rutas
-app.use(express.json()); // sin esto, req.body no llega
+// Todavía no se usa un manejador de errores propio (indicación del curso).
+// Los fallos previos al controlador, como un JSON mal escrito, los contesta Express.
+// En modo "production" contesta solo el nombre del error y deja el detalle en la terminal;
+// en modo desarrollo enviaría al cliente las rutas internas del servidor.
+app.set("env", process.env.NODE_ENV || "production");
+
+// La especificación de la API está en docs/swagger.json, con el resto de la documentación
+const documentacion = JSON.parse(
+  readFileSync(new URL("../docs/swagger.json", import.meta.url), "utf8")
+);
+
+app.use(helmet());             // añade cabeceras de seguridad, por eso va antes de las rutas
+app.use(cors(opcionesCors));   // antes de las rutas, para que sus cabeceras salgan también en los errores
+app.use(express.json());       // sin esto, req.body no llega
+
+// Documentación con Swagger (tema 3.15)
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(documentacion));
+// Quien abre la dirección principal llega a la documentación
+app.get("/", (req, resp) => resp.redirect("/api-docs/"));
 
 app.use("/api/v1", serviciosRoutes);
 app.use("/api/v1", productosRoutes);
-
-// Manejador de errores: tiene 4 parámetros y va después de las rutas.
-// Sin él, un Body con el JSON mal escrito devolvería una página con rutas internas del servidor.
-app.use((error, req, resp, next) => {
-  if (error.type === "entity.parse.failed") {
-    return resp.status(400).json({ ok: false, msg: "El Body no es un JSON válido" });
-  }
-  // Otros fallos de la petición, por ejemplo un Body demasiado grande
-  if (error.status >= 400 && error.status < 500) {
-    return resp.status(error.status).json({ ok: false, msg: "Petición no válida" });
-  }
-  console.error(error);
-  return resp.status(500).json({
-    ok: false,
-    msg: "Error de servidor, ponerse en contacto con el administrador"
-  });
-});
 
 // En Express 5, si el puerto no se puede abrir, el error llega a esta función
 app.listen(port, (error) => {
