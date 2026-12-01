@@ -51,7 +51,7 @@ Supabase pausa un proyecto gratuito con poca actividad durante 7 días: si la AP
 ## Por qué el back está en Vercel y no en Render
 - **Qué pedía el ejercicio:** desplegar el back en Render.
 - **Qué pasó (01-12-2026):** lo intenté cinco veces con el plan gratuito (0 $/mes) y al crear el servicio salía el aviso **«Add Card»**, que pide registrar una tarjeta: «Render will perform a temporary authorization for $1 USD. You won't be charged».
-- **Por qué sale:** es una verificación de la cuenta que, [según el personal de Render](https://community.render.com/t/free-web-service-issue/18026), se pide a veces, también en el plan gratuito. A mi cuenta le ha tocado; Render no indica el motivo.
+- **Por qué sale:** es un control de verificación que no sale a todas las cuentas. A la mía le ha salido y Render no indica el motivo.
 - **Decisión:** no poner una tarjeta de crédito y desplegar el back en **Vercel**, la otra alternativa que nos enseñaron, también gratuita. Lo he comentado en clase con el equipo docente.
 - **Qué se mantiene:** la base de datos en Supabase. La versión preparada para Render está en la rama `ejercicio-ia`.
 
