@@ -33,6 +33,11 @@ app.use(cors(opcionesCors));   // antes de las rutas, para que sus cabeceras sal
 app.use(express.json());       // sin esto, req.body no llega
 
 // Documentación con Swagger (tema 3.15)
+// La página pide sus ficheros con rutas relativas: sin la barra final no los encontraría
+app.use("/api-docs", (req, resp, next) => {
+  if (req.originalUrl === "/api-docs") return resp.redirect(301, "/api-docs/");
+  next();
+});
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(documentacion));
 // Quien abre la dirección principal llega a la documentación
 app.get("/", (req, resp) => resp.redirect("/api-docs/"));
