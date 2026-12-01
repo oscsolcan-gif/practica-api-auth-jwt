@@ -1,10 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/copiar-swagger-ui.js",
   "regions": ["fra1"],
   "functions": {
     "src/app.js": {
-      "includeFiles": "{certs/**,docs/swagger.json}"
+      "includeFiles": "{certs/**,docs/swagger.json,node_modules/swagger-ui-dist/**}"
     }
   }
 }

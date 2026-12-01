@@ -11,6 +11,7 @@ import helmet from "helmet";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { opcionesCors } from "./config/cors.js";
+import { ficherosSwagger } from "./config/swagger.js";
 import serviciosRoutes from "./routes/serviciosRoutes.js";
 import productosRoutes from "./routes/productosRoutes.js";
 
@@ -38,6 +39,7 @@ app.use("/api-docs", (req, resp, next) => {
   if (req.originalUrl === "/api-docs") return resp.redirect(301, "/api-docs/");
   next();
 });
+app.use("/api-docs", ficherosSwagger);   // antes que swagger-ui-express, ver config/swagger.js
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(documentacion));
 // Quien abre la dirección principal llega a la documentación
 app.get("/", (req, resp) => resp.redirect("/api-docs/"));
