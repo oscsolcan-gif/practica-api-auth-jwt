@@ -1,5 +1,8 @@
-// Prueba los dos modelos sin Express:  node src/probar-modelo.js
-// Crea una fila en cada tabla y la borra al final, así las tablas quedan como estaban.
+/**
+ * Prueba los dos modelos sin Express:  node src/probar-modelo.js
+ * Crea una fila en cada tabla y la borra al final, así las tablas quedan como estaban.
+ * @module probar-modelo
+ */
 import { pool } from "./config/db.js";
 import { servicioModel } from "./models/servicioModel.js";
 import { productoModel } from "./models/productoModel.js";

@@ -1,9 +1,16 @@
-// Consultas SQL de la API.
-// Los valores nunca se pegan dentro del texto: se escriben $1, $2... y se pasan
-// aparte en un array. Así se evita la inyección SQL (tema 3.7.b, apartado 1.5).
-// Van juntas en este fichero para leerlas y cambiarlas en un solo sitio.
-// ORDER BY id: la lista sale siempre en el mismo orden.
+/**
+ * Consultas SQL de la API.
+ * Los valores nunca se pegan dentro del texto: se escriben $1, $2... y se pasan
+ * aparte en un array. Así se evita la inyección SQL (tema 3.7.b, apartado 1.5).
+ * Van juntas en este fichero para leerlas y cambiarlas en un solo sitio.
+ * ORDER BY id: la lista sale siempre en el mismo orden.
+ * @module bbdd/consultas
+ */
 
+/**
+ * Consultas de la tabla servicios.
+ * @type {Object<string, string>}
+ */
 export const serviciosQueries = {
   getAllServices: `SELECT *
                    FROM servicios
@@ -29,6 +36,10 @@ export const serviciosQueries = {
                       RETURNING *`
 };
 
+/**
+ * Consultas de la tabla productos.
+ * @type {Object<string, string>}
+ */
 export const productosQueries = {
   getAllProducts: `SELECT *
                    FROM productos

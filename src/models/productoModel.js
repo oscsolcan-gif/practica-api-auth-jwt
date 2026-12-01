@@ -1,12 +1,19 @@
-// Modelo de productos: igual que el de servicios, sobre la tabla productos.
-// Va en su propio fichero para cambiar productos sin tocar servicios.
+/**
+ * Modelo de productos: igual que el de servicios, sobre la tabla productos.
+ * Va en su propio fichero para cambiar productos sin tocar servicios.
+ * @module models/productoModel
+ */
 import { pool } from "../config/db.js";
 import { productosQueries } from "../bbdd/consultas.js";
 
+/**
+ * Operaciones sobre la tabla productos.
+ * @namespace productoModel
+ */
 export const productoModel = {
   /**
    * Trae todos los productos.
-   * @returns {Promise<object[]>} Lista de productos (vacía si no hay ninguno).
+   * @returns {Promise<Object[]>} Lista de productos (vacía si no hay ninguno).
    */
   async getAllProducts() {
     const { rows } = await pool.query(productosQueries.getAllProducts);
@@ -16,7 +23,7 @@ export const productoModel = {
   /**
    * Busca productos por su nombre exacto.
    * @param {string} nombre
-   * @returns {Promise<object[]>} Los que se llamen así (lista vacía si ninguno).
+   * @returns {Promise<Object[]>} Los que se llamen así (lista vacía si ninguno).
    */
   async getProductsByName(nombre) {
     const { rows } = await pool.query(productosQueries.getProductsByName, [nombre]);
@@ -26,7 +33,7 @@ export const productoModel = {
   /**
    * Busca un producto por su id.
    * @param {string} id
-   * @returns {Promise<object|null>} El producto, o null si no existe.
+   * @returns {Promise<Object|null>} El producto, o null si no existe.
    */
   async getProductById(id) {
     const { rows } = await pool.query(productosQueries.getProductById, [id]);
@@ -37,7 +44,7 @@ export const productoModel = {
    * Crea un producto.
    * @param {string} nombre
    * @param {string} [descripcion]
-   * @returns {Promise<object>} El producto creado, ya con su id.
+   * @returns {Promise<Object>} El producto creado, ya con su id.
    */
   async createProduct(nombre, descripcion) {
     const { rows } = await pool.query(productosQueries.createProduct, [nombre, descripcion]);
@@ -49,7 +56,7 @@ export const productoModel = {
    * @param {string} id
    * @param {string} [nombre]
    * @param {string} [descripcion]
-   * @returns {Promise<object|null>} El producto cambiado, o null si no existe.
+   * @returns {Promise<Object|null>} El producto cambiado, o null si no existe.
    */
   async updateProductById(id, nombre, descripcion) {
     const { rows } = await pool.query(productosQueries.updateProductById, [nombre, descripcion, id]);
@@ -59,7 +66,7 @@ export const productoModel = {
   /**
    * Borra un producto.
    * @param {string} id
-   * @returns {Promise<object|null>} El producto borrado, o null si no existía.
+   * @returns {Promise<Object|null>} El producto borrado, o null si no existía.
    */
   async deleteProductById(id) {
     const { rows } = await pool.query(productosQueries.deleteProductById, [id]);

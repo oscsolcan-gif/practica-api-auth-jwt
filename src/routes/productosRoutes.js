@@ -1,4 +1,16 @@
-// Rutas de productos, montadas también bajo /api/v1.
+/**
+ * Rutas de productos, montadas también bajo /api/v1.
+ *
+ * | Verbo | Ruta (bajo /api/v1) | Controlador |
+ * |---|---|---|
+ * | GET | /productos | getAllProducts |
+ * | GET | /productos/:id | getProductById |
+ * | POST | /productos | createProduct |
+ * | PUT | /productos/:id | updateProductById |
+ * | DELETE | /productos/:id | deleteProductById |
+ *
+ * @module routes/productosRoutes
+ */
 import express from "express";
 import {
   getAllProducts,

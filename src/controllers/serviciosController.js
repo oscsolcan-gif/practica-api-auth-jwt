@@ -1,6 +1,9 @@
-// Controlador de servicios: lee la petición, comprueba los datos,
-// llama al modelo y contesta. Aquí no hay SQL.
-// En cada función se descartan primero los casos de error y al final va el caso correcto.
+/**
+ * Controlador de servicios: lee la petición, comprueba los datos,
+ * llama al modelo y contesta. Aquí no hay SQL.
+ * En cada función se descartan primero los casos de error y al final va el caso correcto.
+ * @module controllers/serviciosController
+ */
 import { servicioModel } from "../models/servicioModel.js";
 import { esIdValido, esNombreValido, esDescripcionValida } from "../utils/validaciones.js";
 import { contestarIdNoValido, contestarNoExiste, contestarError } from "../utils/respuestas.js";
@@ -10,8 +13,8 @@ const RECURSO = "servicio";
 
 /**
  * GET /servicios. Una lista vacía también es una respuesta correcta (200).
- * @param {object} req - Petición de Express.
- * @param {object} resp - Respuesta de Express.
+ * @param {Object} req - Petición de Express.
+ * @param {Object} resp - Respuesta de Express.
  */
 export const getAllServices = async (req, resp) => {
   try {
@@ -25,8 +28,8 @@ export const getAllServices = async (req, resp) => {
 
 /**
  * GET /servicios/:id
- * @param {object} req - req.params.id es el servicio que se busca.
- * @param {object} resp
+ * @param {Object} req - req.params.id es el servicio que se busca.
+ * @param {Object} resp
  */
 export const getServiceById = async (req, resp) => {
   try {
@@ -44,8 +47,8 @@ export const getServiceById = async (req, resp) => {
 
 /**
  * POST /servicios
- * @param {object} req - req.body lleva nombre (obligatorio) y descripcion (opcional).
- * @param {object} resp
+ * @param {Object} req - req.body lleva nombre (obligatorio) y descripcion (opcional).
+ * @param {Object} resp
  */
 export const createService = async (req, resp) => {
   try {
@@ -70,8 +73,8 @@ export const createService = async (req, resp) => {
 
 /**
  * PUT /servicios/:id. Solo cambia los campos que se envían.
- * @param {object} req - req.params.id y, en req.body, nombre y/o descripcion.
- * @param {object} resp
+ * @param {Object} req - req.params.id y, en req.body, nombre y/o descripcion.
+ * @param {Object} resp
  */
 export const updateServiceById = async (req, resp) => {
   try {
@@ -106,8 +109,8 @@ export const updateServiceById = async (req, resp) => {
 
 /**
  * DELETE /servicios/:id. Devuelve el servicio que se ha borrado.
- * @param {object} req
- * @param {object} resp
+ * @param {Object} req
+ * @param {Object} resp
  */
 export const deleteServiceById = async (req, resp) => {
   try {

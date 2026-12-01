@@ -1,6 +1,9 @@
-// Controlador de productos: misma estructura que el de servicios.
-// Se parecen a propósito: cada recurso se entiende y se cambia por separado.
-// Lo que es igual (validaciones y respuestas de error) está en utils.
+/**
+ * Controlador de productos: misma estructura que el de servicios.
+ * Se parecen a propósito: cada recurso se entiende y se cambia por separado.
+ * Lo que es igual (validaciones y respuestas de error) está en utils.
+ * @module controllers/productosController
+ */
 import { productoModel } from "../models/productoModel.js";
 import { esIdValido, esNombreValido, esDescripcionValida } from "../utils/validaciones.js";
 import { contestarIdNoValido, contestarNoExiste, contestarError } from "../utils/respuestas.js";
@@ -9,8 +12,8 @@ const RECURSO = "producto";
 
 /**
  * GET /productos. Una lista vacía también es una respuesta correcta (200).
- * @param {object} req - Petición de Express.
- * @param {object} resp - Respuesta de Express.
+ * @param {Object} req - Petición de Express.
+ * @param {Object} resp - Respuesta de Express.
  */
 export const getAllProducts = async (req, resp) => {
   try {
@@ -24,8 +27,8 @@ export const getAllProducts = async (req, resp) => {
 
 /**
  * GET /productos/:id
- * @param {object} req - req.params.id es el producto que se busca.
- * @param {object} resp
+ * @param {Object} req - req.params.id es el producto que se busca.
+ * @param {Object} resp
  */
 export const getProductById = async (req, resp) => {
   try {
@@ -43,8 +46,8 @@ export const getProductById = async (req, resp) => {
 
 /**
  * POST /productos
- * @param {object} req - req.body lleva nombre (obligatorio) y descripcion (opcional).
- * @param {object} resp
+ * @param {Object} req - req.body lleva nombre (obligatorio) y descripcion (opcional).
+ * @param {Object} resp
  */
 export const createProduct = async (req, resp) => {
   try {
@@ -69,8 +72,8 @@ export const createProduct = async (req, resp) => {
 
 /**
  * PUT /productos/:id. Solo cambia los campos que se envían.
- * @param {object} req - req.params.id y, en req.body, nombre y/o descripcion.
- * @param {object} resp
+ * @param {Object} req - req.params.id y, en req.body, nombre y/o descripcion.
+ * @param {Object} resp
  */
 export const updateProductById = async (req, resp) => {
   try {
@@ -105,8 +108,8 @@ export const updateProductById = async (req, resp) => {
 
 /**
  * DELETE /productos/:id. Devuelve el producto que se ha borrado.
- * @param {object} req
- * @param {object} resp
+ * @param {Object} req
+ * @param {Object} resp
  */
 export const deleteProductById = async (req, resp) => {
   try {

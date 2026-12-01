@@ -1,4 +1,7 @@
-// Comprobaciones que usan los dos controladores: se escriben una sola vez.
+/**
+ * Comprobaciones que usan los dos controladores: se escriben una sola vez.
+ * @module utils/validaciones
+ */
 
 const LONGITUD_MAXIMA_NOMBRE = 150; // lo que admite VARCHAR(150)
 const ID_MAXIMO = 2147483647;       // el número más alto que admite un SERIAL

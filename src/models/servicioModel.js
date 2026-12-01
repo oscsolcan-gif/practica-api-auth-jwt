@@ -1,13 +1,20 @@
-// Modelo de servicios: un método por cada consulta.
-// No sabe nada de req ni de resp, así el SQL no se mezcla con Express.
-// rows[0] || null: así el controlador sabe que el id no existe y contesta 404.
+/**
+ * Modelo de servicios: un método por cada consulta.
+ * No sabe nada de req ni de resp, así el SQL no se mezcla con Express.
+ * rows[0] || null: así el controlador sabe que el id no existe y contesta 404.
+ * @module models/servicioModel
+ */
 import { pool } from "../config/db.js";
 import { serviciosQueries } from "../bbdd/consultas.js";
 
+/**
+ * Operaciones sobre la tabla servicios.
+ * @namespace servicioModel
+ */
 export const servicioModel = {
   /**
    * Trae todos los servicios.
-   * @returns {Promise<object[]>} Lista de servicios (vacía si no hay ninguno).
+   * @returns {Promise<Object[]>} Lista de servicios (vacía si no hay ninguno).
    */
   async getAllServices() {
     const { rows } = await pool.query(serviciosQueries.getAllServices);
@@ -17,7 +24,7 @@ export const servicioModel = {
   /**
    * Busca servicios por su nombre exacto.
    * @param {string} nombre
-   * @returns {Promise<object[]>} Los que se llamen así (lista vacía si ninguno).
+   * @returns {Promise<Object[]>} Los que se llamen así (lista vacía si ninguno).
    */
   async getServicesByName(nombre) {
     const { rows } = await pool.query(serviciosQueries.getServicesByName, [nombre]);
@@ -27,7 +34,7 @@ export const servicioModel = {
   /**
    * Busca un servicio por su id.
    * @param {string} id
-   * @returns {Promise<object|null>} El servicio, o null si no existe.
+   * @returns {Promise<Object|null>} El servicio, o null si no existe.
    */
   async getServiceById(id) {
     const { rows } = await pool.query(serviciosQueries.getServiceById, [id]);
@@ -38,7 +45,7 @@ export const servicioModel = {
    * Crea un servicio.
    * @param {string} nombre
    * @param {string} [descripcion]
-   * @returns {Promise<object>} El servicio creado, ya con su id.
+   * @returns {Promise<Object>} El servicio creado, ya con su id.
    */
   async createService(nombre, descripcion) {
     const { rows } = await pool.query(serviciosQueries.createService, [nombre, descripcion]);
@@ -50,7 +57,7 @@ export const servicioModel = {
    * @param {string} id
    * @param {string} [nombre]
    * @param {string} [descripcion]
-   * @returns {Promise<object|null>} El servicio cambiado, o null si no existe.
+   * @returns {Promise<Object|null>} El servicio cambiado, o null si no existe.
    */
   async updateServiceById(id, nombre, descripcion) {
     const { rows } = await pool.query(serviciosQueries.updateServiceById, [nombre, descripcion, id]);
@@ -60,7 +67,7 @@ export const servicioModel = {
   /**
    * Borra un servicio.
    * @param {string} id
-   * @returns {Promise<object|null>} El servicio borrado, o null si no existía.
+   * @returns {Promise<Object|null>} El servicio borrado, o null si no existía.
    */
   async deleteServiceById(id) {
     const { rows } = await pool.query(serviciosQueries.deleteServiceById, [id]);
