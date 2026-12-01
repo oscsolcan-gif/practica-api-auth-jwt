@@ -1,6 +1,7 @@
 {
   "info": {
     "name": "API-SERVICIOS-PRODUCTOS",
+    "description": "Pruebas de la API de servicios y productos: 29 peticiones, cada una con sus comprobaciones.\n\n**Cómo se lanza:** en la variable `raiz` de la colección, la dirección de la API sin barra final (`http://localhost:3000` o `https://practica-api-postgresql.vercel.app`), guardar y pulsar **Run**, en el orden en que están.\n\n**Qué cubre:** por cada recurso, crear, leer, editar y eliminar, con sus errores (400, 404 y 409); al final, la documentación Swagger, CORS y un JSON mal escrito.\n\nLa colección crea sus propios datos y los elimina al terminar.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
