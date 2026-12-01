@@ -1,9 +1,26 @@
 # CORS: qué es, qué había, cómo queda y cómo se pidió
 
 ## 1. Para qué sirve
-Un **origen** es protocolo, dominio y puerto. Por defecto, el navegador no deja que el código de una web lea las respuestas de un servidor de otro origen. **CORS** son las cabeceras con las que ese servidor lo autoriza. Antes de un `DELETE`, un `PUT` o un Body en JSON, el navegador pregunta con una petición `OPTIONS` (*preflight*).
 
-**Qué no hace:** no protege la API. Postman, `curl` u otro servidor no son navegadores y llaman igual. Para controlar quién entra hace falta autenticación, que esta práctica no tiene.
+**Como para 10 años.** Mi API es una casa que guarda datos. Una página web es alguien que viene de otra casa a pedirlos. El navegador hace de mensajero: solo le deja leer la respuesta si mi casa ha puesto una nota que diga «a ti te dejo». Esa nota es la cabecera `Access-Control-Allow-Origin`, y quien la escribe es **CORS**.
+
+**Con las palabras de clase.** Un **origen** es protocolo, dominio y puerto: `http://localhost:5500` y `http://localhost:3000` son distintos porque cambia el puerto. El navegador aplica la [política del mismo origen](https://developer.mozilla.org/es/docs/Web/Security/Same-origin_policy) y CORS son las cabeceras con las que el servidor autoriza a otro. Antes de un `DELETE`, un `PUT` o un Body en JSON, pregunta primero con una petición `OPTIONS` (*preflight*).
+
+**Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación, que esta práctica no tiene.
+
+### Por qué lo he puesto así
+| Nº | Lo que he hecho | Por qué | Qué gano | Dónde lo he visto |
+|---|---|---|---|---|
+| 1 | Usar el paquete `cors` | Es un middleware **de terceros**: ya resuelve las cabeceras | Menos código propio y menos errores | Tema `middlewares_en_express.md`, tipos de middleware |
+| 2 | `app.use(...)`, para toda la API | Es un middleware **de aplicación**: vale para todas las rutas | No hay que repetirlo ruta a ruta | Mismo tema |
+| 3 | Ponerlo **antes de las rutas** | Express ejecuta los middlewares en el orden en que se escriben | Las cabeceras salen también cuando se responde con un error | Mismo tema, «Middlewares globales previos» |
+| 4 | Leer los orígenes de `CORS_ORIGIN` | El dato cambia según dónde se publique | Se cambia sin tocar el código | Variables de entorno, tema `3.15-multer.md` |
+| 5 | Sin la variable, permitir todos (`*`) | Aún no hay una web propia ni se usan cookies | Swagger y las pruebas funcionan; cuando haya web, se limita a su dirección | [cors en Express](https://expressjs.com/en/resources/middleware/cors.html) |
+
+### Ventajas de este componente
+- Una línea de uso y una opción (`origin`) cubren lo que pide esta práctica.
+- Contesta por sí mismo la petición previa `OPTIONS`.
+- Permite pasar de «todos» a una lista de webs concretas sin reescribir las rutas.
 
 ## 2. Qué había
 | Pregunta | Respuesta |
@@ -47,6 +64,8 @@ app.use(express.json());
 | Navegador, desde `localhost:5500`, sin `CORS_ORIGIN` | permitido |
 | Navegador, con `CORS_ORIGIN` de otra web | bloqueado: «No 'Access-Control-Allow-Origin' header» |
 | La misma ruta sin navegador, con el origen restringido | contesta igual |
+
+**Comprobado en la API publicada el 01-12-2026:** un `OPTIONS` a `https://practica-api-postgresql.vercel.app/api/v1/servicios/1` desde otro origen responde **204** con `Access-Control-Allow-Origin: *`. La prueba de bloqueo en navegador está hecha solo en local.
 
 ## 5. Cómo se lo pedimos a la IA
 Formato del tema 5.1: rol, contexto, tarea y formato. Es la versión ordenada de lo pedido de palabra en clase.

@@ -1,6 +1,6 @@
 /**
  * Conexión con PostgreSQL usando pg (tema 3.7.b).
- * Los datos salen del entorno, así el mismo código sirve en local y en Render
+ * Los datos salen del entorno, así el mismo código sirve en local y publicado
  * con la base en Supabase. Sin variables, se usan los datos locales.
  * @module config/db
  */
@@ -28,7 +28,7 @@ export const pool = new Pool({
   host,
   port: Number(process.env.PGPORT) || 5432,
   user: process.env.PGUSER || "postgres",
-  password: process.env.PGPASSWORD, // solo en .env o en Render, nunca en Git
+  password: process.env.PGPASSWORD, // solo en .env o en el alojamiento, nunca en Git
   database: process.env.PGDATABASE || "api_node_pg",
   ssl
 });

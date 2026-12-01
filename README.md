@@ -4,11 +4,12 @@ API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, pa
 
 | Qué | Dónde |
 |---|---|
-| Documentación Swagger | `/api-docs` |
+| API publicada | https://practica-api-postgresql.vercel.app |
+| Documentación Swagger | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
 | Documentación del código (JSDoc) | `npm run docs` y abrir `docs/jsdoc/index.html` |
 | CORS: para qué sirve, configuración y prompts | [docs/CORS.md](docs/CORS.md) |
 | Base de datos | Supabase (PostgreSQL), Frankfurt |
-| Back | Render |
+| Back | Vercel, Frankfurt ([por qué no Render](#por-qué-el-back-está-en-vercel-y-no-en-render)) |
 
 ## Cómo ponerla en marcha en local
 Hace falta Node 24 o superior y PostgreSQL.
@@ -26,7 +27,7 @@ Hace falta Node 24 o superior y PostgreSQL.
 | `PGPASSWORD` | contraseña de la base | no conecta |
 | `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` | dónde está la base | `127.0.0.1`, `5432`, `postgres`, `api_node_pg` |
 | `PGSSL_CA` | certificado raíz de una base fuera del equipo | la API no arranca si la base no es local |
-| `PORT` | puerto del servidor | 3000 (Render pone el suyo) |
+| `PORT` | puerto del servidor | 3000 |
 | `CORS_ORIGIN` | webs que pueden leer la API desde un navegador, separadas por comas | todas |
 | `NODE_ENV` | detalle de los errores de Express | `production`: no enseña rutas internas |
 
@@ -35,16 +36,27 @@ Hace falta Node 24 o superior y PostgreSQL.
 1. Proyecto en la región de Frankfurt, con la Data API apagada: aquí solo entra nuestra API.
 2. En el **SQL Editor**, ejecutar `src/bbdd/tablas.sql` (crea las tablas y activa la seguridad por filas).
 3. En **Database Settings**, descargar el certificado SSL y guardarlo como `certs/supabase-ca.crt`. Es público.
-4. En **Connect**, usar los datos del **Session pooler** (puerto 5432): Render solo sale por IPv4 y la conexión directa es IPv6.
+4. En **Connect**, usar los datos del pooler: **Session** (puerto 5432) para probar desde el equipo y **Transaction** (puerto 6543) para Vercel, que ejecuta la API como una función.
 5. En **Database Settings**, activar **Enforce SSL on incoming connections**: la base rechaza conexiones sin cifrar.
 6. Para probar desde el equipo: crear `.env.supabase` (Git lo ignora) con `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGSSL_CA=certs/supabase-ca.crt` y `PGPASSWORD=""`, y ejecutar `npm run probar:supabase`. Pide la contraseña sin mostrarla, no la guarda, y comprueba la conexión y las dos tablas.
 
-**Render (back)**
-1. Nuevo *Web Service* con este repositorio y su rama, región Frankfurt, plan gratuito.
-2. Orden de construcción `npm install`; orden de arranque `npm start`.
-3. Variables: `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGPASSWORD` y `PGSSL_CA=certs/supabase-ca.crt`.
+**Vercel (back)**
+1. Nuevo proyecto importando este repositorio con la rama `ejercicio-ia-vercel`, plan Hobby (gratuito).
+2. Marcar esa rama como rama de producción (**Settings → Environments → Production**).
+3. Variables: `PGHOST`, `PGPORT=6543`, `PGUSER`, `PGDATABASE`, `PGPASSWORD` y `PGSSL_CA=certs/supabase-ca.crt`. La contraseña solo se escribe allí.
+4. `vercel.json` ya fija la región Frankfurt e incluye los ficheros que la API lee del disco.
 
-El plan gratuito de Render se duerme tras 15 minutos sin visitas (la primera respuesta tarda cerca de un minuto) y Supabase pausa un proyecto gratuito con poca actividad durante 7 días.
+Supabase pausa un proyecto gratuito con poca actividad durante 7 días: si la API da un error 500, hay que reactivarlo.
+
+## Por qué el back está en Vercel y no en Render
+El ejercicio pide Render. Al crear el servicio con el plan gratuito (0 $/mes), Render pidió registrar una tarjeta para verificar la cuenta, y la volvió a pedir en un segundo intento con el formulario nuevo (01-12-2026). He preferido no dar una tarjeta de crédito para una práctica, así que el back está publicado en Vercel, también gratuito. La base de datos sigue en Supabase, como pide el ejercicio, y el código para Render está en la rama `ejercicio-ia`.
+
+| Cambio para Vercel | Por qué |
+|---|---|
+| `src/config/swagger.js` | Vercel [no sirve ficheros con `express.static()`](https://vercel.com/docs/frameworks/backend/express), que es lo que usa la interfaz de Swagger |
+| `vercel.json` | Región Frankfurt, junto a la base, e incluir el certificado, `swagger.json` y la interfaz |
+| `PGPORT=6543` | Supabase [recomienda el modo transacción](https://supabase.com/docs/guides/database/connecting-to-postgres) para funciones |
+| `/api-docs` lleva a `/api-docs/` | La página pide sus ficheros con rutas relativas |
 
 ## Documentación
 **JSDoc** (temas 2.0 y 3.15): comentarios `/** */` en el código, `jsdoc.json` y `npm run docs`. La salida va a `docs/jsdoc` (no a `docs/`, que ya guarda las pruebas) y no se sube a Git. `jsconfig.json` hace que el editor señale errores de tipos.
@@ -57,6 +69,7 @@ src/
   app.js               servidor, middlewares, documentación y rutas
   config/db.js         conexión con PostgreSQL (Pool)
   config/cors.js       webs que pueden leer la API
+  config/swagger.js    ficheros de la interfaz de Swagger
   bbdd/tablas.sql      creación de las tablas
   bbdd/consultas.js    las consultas SQL
   models/              ejecutan las consultas y devuelven los datos
@@ -116,9 +129,9 @@ Ejemplo de Body para POST y PUT (formato raw, JSON):
 | `helmet` | Cabeceras de seguridad |
 | Sin manejador de errores propio | El curso aún no lo usa. Los controladores tienen su `try/catch` y Express, en modo producción, no enseña rutas internas |
 | `cors` con `CORS_ORIGIN` | Se cambian las webs permitidas sin tocar el código |
-| Variables `PG*` | El mismo código sirve en local y en Render |
+| Variables `PG*` | El mismo código sirve en local y publicado |
 | Certificado obligatorio fuera del equipo | Cifra y comprueba con quién se habla |
-| La contraseña nunca está en el código | `db.js` la lee del entorno: se pide al probar en local y en Render es una variable del servicio |
+| La contraseña nunca está en el código | `db.js` la lee del entorno: se pide al probar en local y en Vercel es una variable del proyecto |
 | Seguridad por filas (RLS) | La base no se puede leer por la API pública de Supabase |
 | Contraseña en `.env` | No se sube a GitHub |
 
@@ -130,7 +143,7 @@ Ejemplo de Body para POST y PUT (formato raw, JSON):
 - `getServicesByName` y `getProductsByName` no tienen ruta propia.
 
 ## Pruebas con Postman
-Importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. Contra Render, cambiar la variable `raiz` de la colección por la dirección del servicio (sin barra final).
+Importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. Contra la API publicada, cambiar la variable `raiz` de la colección por `https://practica-api-postgresql.vercel.app` (sin barra final) y guardar. La colección crea sus propios datos y los borra al terminar.
 
 Las capturas de la versión 1.0.0 están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 

@@ -11,6 +11,7 @@ Las versiones siguen el [versionado semántico](https://semver.org/lang/es/).
 - Pruebas de documentación y CORS en la colección de Postman.
 
 ### Cambiado
+- El back se publica en Vercel en lugar de Render, que pedía una tarjeta también en el plan gratuito. La interfaz de Swagger se entrega desde la propia API.
 - Se quita el manejador de errores propio, que en el curso aún no se usa. Un JSON mal escrito sigue dando **400**, ahora con la respuesta por defecto de Express (texto en HTML, no JSON) y sin rutas internas.
 
 ## 1.0.0 · 30-11-2026
