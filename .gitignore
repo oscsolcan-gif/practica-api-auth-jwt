@@ -1,4 +1,23 @@
 node_modules
+
+# Variables de entorno, en cualquier variante (.env.local, .env.production, .env.supabase...).
+# Solo la plantilla, sin valores, se sube.
 .env
-.env.supabase
+.env.*
+!.env.template
+
+# Claves privadas
+*.pem
+*.key
+
+# Vercel: enlaza la carpeta con el proyecto
 .vercel
+
+# Registros, informes de pruebas y ficheros del sistema
+*.log
+coverage
+.DS_Store
+Thumbs.db
+
+# Copias de prueba de la interfaz de Swagger: la API la entrega desde node_modules
+/public
