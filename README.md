@@ -6,7 +6,7 @@ API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, pa
 |---|---|
 | API publicada | https://practica-api-postgresql.vercel.app |
 | Documentación Swagger | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
-| Documentación del código (JSDoc) | `npm run docs` y abrir `docs/jsdoc/index.html` |
+| Documentación del código (JSDoc) | Ya generada en [docs/jsdoc](docs/jsdoc/index.html) (se abre descargándola); se rehace con `npm run docs` |
 | CORS: para qué sirve, configuración y prompts | [docs/CORS.md](docs/CORS.md) |
 | Base de datos | Supabase (PostgreSQL), Frankfurt |
 | Back | Vercel, Frankfurt ([por qué no Render](#por-qué-el-back-está-en-vercel-y-no-en-render)) |
@@ -63,7 +63,7 @@ Supabase pausa un proyecto gratuito con poca actividad durante 7 días: si la AP
 | `/api-docs` lleva a `/api-docs/` | La página pide sus ficheros con rutas relativas |
 
 ## Documentación
-**JSDoc** (temas 2.0 y 3.15): comentarios `/** */` en el código, `jsdoc.json` y `npm run docs`. La salida va a `docs/jsdoc` (no a `docs/`, que ya guarda las pruebas) y no se sube a Git. `jsconfig.json` hace que el editor señale errores de tipos.
+**JSDoc** (temas 2.0 y 3.15): comentarios `/** */` en el código, `jsdoc.json` y `npm run docs`. La salida va a `docs/jsdoc` (no a `docs/`, que ya guarda las pruebas) y se sube a Git ya generada, para poder consultarla sin instalar nada: GitHub enseña esas páginas como código, así que para verlas se descarga el repositorio y se abre `docs/jsdoc/index.html`. `jsconfig.json` hace que el editor señale errores de tipos.
 
 **Swagger** (tema 3.15): la especificación es [docs/swagger.json](docs/swagger.json), en OpenAPI 3.0.3, y `swagger-ui-express` la publica en `/api-docs`. Se puede revisar en [editor.swagger.io](https://editor.swagger.io/). No se instala `swagger-jsdoc`, que sirve para generar la especificación desde comentarios: aquí se escribe en el fichero y su versión 6.3.0 añadía 4 vulnerabilidades según `npm audit` (1 crítica, 01-12-2026).
 

@@ -4,7 +4,7 @@ Las versiones siguen el [versionado semántico](https://semver.org/lang/es/).
 
 ## 1.1.0 · 01-12-2026
 ### Añadido
-- Documentación con JSDoc (`npm run docs`) y con Swagger en `/api-docs`.
+- Documentación con JSDoc (`npm run docs`, con la salida ya generada en `docs/jsdoc`) y con Swagger en `/api-docs`.
 - CORS configurable con `CORS_ORIGIN`.
 - Conexión por variables de entorno, con certificado obligatorio si la base no es local.
 - Seguridad por filas (RLS) en las dos tablas.
