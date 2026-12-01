@@ -49,7 +49,11 @@ Hace falta Node 24 o superior y PostgreSQL.
 Supabase pausa un proyecto gratuito con poca actividad durante 7 días: si la API da un error 500, hay que reactivarlo.
 
 ## Por qué el back está en Vercel y no en Render
-El ejercicio pide Render. Al crear el servicio con el plan gratuito (0 $/mes), Render pidió registrar una tarjeta para verificar la cuenta, y la volvió a pedir en un segundo intento con el formulario nuevo (01-12-2026). He preferido no dar una tarjeta de crédito para una práctica, así que el back está publicado en Vercel, también gratuito. La base de datos sigue en Supabase, como pide el ejercicio, y el código para Render está en la rama `ejercicio-ia`.
+- **Qué pedía el ejercicio:** desplegar el back en Render.
+- **Qué pasó (01-12-2026):** lo intenté cinco veces con el plan gratuito (0 $/mes) y al crear el servicio salía el aviso **«Add Card»**, que pide registrar una tarjeta: «Render will perform a temporary authorization for $1 USD. You won't be charged».
+- **Por qué sale:** es una verificación de la cuenta que, [según el personal de Render](https://community.render.com/t/free-web-service-issue/18026), se pide a veces, también en el plan gratuito. A mi cuenta le ha tocado; Render no indica el motivo.
+- **Decisión:** no poner una tarjeta de crédito y desplegar el back en **Vercel**, la otra alternativa que nos enseñaron, también gratuita. Lo he comentado en clase con el equipo docente.
+- **Qué se mantiene:** la base de datos en Supabase. La versión preparada para Render está en la rama `ejercicio-ia`.
 
 | Cambio para Vercel | Por qué |
 |---|---|
