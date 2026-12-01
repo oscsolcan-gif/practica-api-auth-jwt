@@ -1,20 +1,31 @@
 {
   "name": "practica-api-postgresql",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "API REST de servicios y productos con Node.js, Express y PostgreSQL (pg)",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "dev": "node --watch src/app.js"
+    "dev": "node --watch src/app.js",
+    "docs": "jsdoc -c jsdoc.json",
+    "otra-web": "node pruebas/otra-web.js",
+    "probar:supabase": "node --env-file=.env.supabase pruebas/probar-supabase.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "jsdoc": "^4.0.5"
+  },
+  "engines": {
+    "node": ">=24 <27"
   }
 }
