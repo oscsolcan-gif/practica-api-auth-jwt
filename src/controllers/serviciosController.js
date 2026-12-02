@@ -1,12 +1,12 @@
 /**
- * Controlador de servicios: lee la petición, comprueba los datos,
- * llama al modelo y contesta. Aquí no hay SQL.
+ * Controlador de servicios: lee la petición, llama al modelo y contesta. Aquí no hay SQL.
+ * Los datos llegan ya validados: las reglas están en las rutas (express-validator)
+ * y, si alguno está mal, validateInputs contesta 400 y aquí no se entra.
  * En cada función se descartan primero los casos de error y al final va el caso correcto.
  * @module controllers/serviciosController
  */
 import { servicioModel } from "../models/servicioModel.js";
-import { esIdValido, esNombreValido, esDescripcionValida } from "../utils/validaciones.js";
-import { contestarIdNoValido, contestarNoExiste, contestarError } from "../utils/respuestas.js";
+import { contestarNoExiste, contestarError } from "../utils/respuestas.js";
 
 // Se usa en los mensajes de error que comparten los dos controladores
 const RECURSO = "servicio";
@@ -34,7 +34,6 @@ export const getAllServices = async (req, resp) => {
 export const getServiceById = async (req, resp) => {
   try {
     const { id } = req.params;
-    if (!esIdValido(id)) return contestarIdNoValido(resp);
 
     const servicio = await servicioModel.getServiceById(id);
     if (!servicio) return contestarNoExiste(resp, RECURSO);
@@ -47,22 +46,16 @@ export const getServiceById = async (req, resp) => {
 
 /**
  * POST /servicios
- * @param {Object} req - req.body lleva nombre (obligatorio) y descripcion (opcional).
+ * @param {Object} req - req.body lleva nombre y descripcion (obligatorios) y,
+ * opcionales, precio y categoria.
  * @param {Object} resp
  */
 export const createService = async (req, resp) => {
   try {
-    // Si la petición llega sin Body, req.body es undefined: se usa un objeto vacío
-    const { nombre, descripcion } = req.body ?? {};
+    // nombre, descripcion y categoria ya llegan sin espacios en los extremos: trim() de la ruta
+    const { nombre, descripcion, precio, categoria } = req.body;
 
-    if (!esNombreValido(nombre) || !esDescripcionValida(descripcion)) {
-      return resp.status(400).json({
-        ok: false,
-        msg: "Revisa los datos: nombre (obligatorio, hasta 150 letras) y descripcion (texto)"
-      });
-    }
-
-    const servicio = await servicioModel.createService(nombre.trim(), descripcion);
+    const servicio = await servicioModel.createService(nombre, descripcion, precio, categoria);
 
     // 201: se ha creado un recurso nuevo
     return resp.status(201).json({ ok: true, msg: "Servicio creado", servicio });
@@ -73,32 +66,16 @@ export const createService = async (req, resp) => {
 
 /**
  * PUT /servicios/:id. Solo cambia los campos que se envían.
- * @param {Object} req - req.params.id y, en req.body, nombre y/o descripcion.
+ * @param {Object} req - req.params.id y, en req.body, uno o varios de nombre,
+ * descripcion, precio y categoria.
  * @param {Object} resp
  */
 export const updateServiceById = async (req, resp) => {
   try {
     const { id } = req.params;
-    if (!esIdValido(id)) return contestarIdNoValido(resp);
+    const { nombre, descripcion, precio, categoria } = req.body;
 
-    const { nombre, descripcion } = req.body ?? {};
-
-    if (nombre === undefined && descripcion === undefined) {
-      return resp.status(400).json({
-        ok: false,
-        msg: "No hay nada que cambiar: envía nombre o descripcion"
-      });
-    }
-
-    // El nombre solo se comprueba si se ha enviado
-    if ((nombre !== undefined && !esNombreValido(nombre)) || !esDescripcionValida(descripcion)) {
-      return resp.status(400).json({
-        ok: false,
-        msg: "Revisa los datos: nombre (hasta 150 letras, no vacío) y descripcion (texto)"
-      });
-    }
-
-    const servicio = await servicioModel.updateServiceById(id, nombre?.trim(), descripcion);
+    const servicio = await servicioModel.updateServiceById(id, nombre, descripcion, precio, categoria);
     if (!servicio) return contestarNoExiste(resp, RECURSO);
 
     return resp.status(200).json({ ok: true, msg: "Servicio cambiado", servicio });
@@ -115,7 +92,6 @@ export const updateServiceById = async (req, resp) => {
 export const deleteServiceById = async (req, resp) => {
   try {
     const { id } = req.params;
-    if (!esIdValido(id)) return contestarIdNoValido(resp);
 
     const servicio = await servicioModel.deleteServiceById(id);
     if (!servicio) return contestarNoExiste(resp, RECURSO);

@@ -44,11 +44,14 @@ export const servicioModel = {
   /**
    * Crea un servicio.
    * @param {string} nombre
-   * @param {string} [descripcion]
-   * @returns {Promise<Object>} El servicio creado, ya con su id.
+   * @param {string} [descripcion] - Sin ella, la base pone "Sin descripción" (la API la exige al crear).
+   * @param {number} [precio] - Sin él, 0.
+   * @param {string} [categoria] - Sin ella, "Sin categoría".
+   * @returns {Promise<Object>} El servicio creado, ya con su id. El precio llega
+   * como texto ("12.50"): así entrega pg las columnas NUMERIC.
    */
-  async createService(nombre, descripcion) {
-    const { rows } = await pool.query(serviciosQueries.createService, [nombre, descripcion]);
+  async createService(nombre, descripcion, precio, categoria) {
+    const { rows } = await pool.query(serviciosQueries.createService, [nombre, descripcion, precio, categoria]);
     return rows[0];
   },
 
@@ -57,10 +60,12 @@ export const servicioModel = {
    * @param {string} id
    * @param {string} [nombre]
    * @param {string} [descripcion]
+   * @param {number} [precio] - El 0 también se guarda.
+   * @param {string} [categoria]
    * @returns {Promise<Object|null>} El servicio cambiado, o null si no existe.
    */
-  async updateServiceById(id, nombre, descripcion) {
-    const { rows } = await pool.query(serviciosQueries.updateServiceById, [nombre, descripcion, id]);
+  async updateServiceById(id, nombre, descripcion, precio, categoria) {
+    const { rows } = await pool.query(serviciosQueries.updateServiceById, [nombre, descripcion, precio, categoria, id]);
     return rows[0] || null;
   },
 

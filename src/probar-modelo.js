@@ -11,7 +11,8 @@ import { productoModel } from "./models/productoModel.js";
 const nombre = "Prueba " + Date.now();
 
 const probarServicios = async () => {
-  const creado = await servicioModel.createService(nombre);
+  // Servicios lleva además precio y categoría
+  const creado = await servicioModel.createService(nombre, undefined, 12.5, "Web");
   console.log("createService:", creado);
 
   // finally: la fila de prueba se borra aunque falle alguna consulta
@@ -19,7 +20,8 @@ const probarServicios = async () => {
     console.log("getAllServices:", await servicioModel.getAllServices());
     console.log("getServicesByName:", await servicioModel.getServicesByName(nombre));
     console.log("getServiceById:", await servicioModel.getServiceById(creado.id));
-    console.log("updateServiceById:", await servicioModel.updateServiceById(creado.id, undefined, "Cambiada"));
+    // Cambia la descripción y pone el precio a 0; nombre y categoría se conservan
+    console.log("updateServiceById:", await servicioModel.updateServiceById(creado.id, undefined, "Cambiada", 0));
   } finally {
     console.log("deleteServiceById:", await servicioModel.deleteServiceById(creado.id));
   }

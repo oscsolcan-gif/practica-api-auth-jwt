@@ -22,14 +22,19 @@ export const serviciosQueries = {
                    FROM servicios
                    WHERE id = $1`,
   // RETURNING * devuelve la fila afectada sin tener que hacer otra consulta
-  createService: `INSERT INTO servicios (nombre, descripcion)
-                  VALUES ($1, COALESCE($2, 'Sin descripción'))
+  // ::numeric: sin él, PostgreSQL toma $3 como entero (por el 0) y 12.5 da error
+  createService: `INSERT INTO servicios (nombre, descripcion, precio, categoria)
+                  VALUES ($1, COALESCE($2, 'Sin descripción'),
+                          COALESCE($3::numeric, 0), COALESCE($4, 'Sin categoría'))
                   RETURNING *`,
-  // COALESCE: el dato que no se envía llega como NULL y se conserva el que había
+  // COALESCE: el dato que no se envía llega como NULL y se conserva el que había.
+  // Un precio 0 no es NULL, así que se guarda
   updateServiceById: `UPDATE servicios
                       SET nombre = COALESCE($1, nombre),
-                          descripcion = COALESCE($2, descripcion)
-                      WHERE id = $3
+                          descripcion = COALESCE($2, descripcion),
+                          precio = COALESCE($3::numeric, precio),
+                          categoria = COALESCE($4, categoria)
+                      WHERE id = $5
                       RETURNING *`,
   deleteServiceById: `DELETE FROM servicios
                       WHERE id = $1

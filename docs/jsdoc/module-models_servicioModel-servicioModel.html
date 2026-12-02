@@ -112,7 +112,7 @@
     
 
     
-    <h4 class="name" id=".createService"><span class="type-signature">(static) </span>createService<span class="signature">(nombre, descripcion<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    <h4 class="name" id=".createService"><span class="type-signature">(static) </span>createService<span class="signature">(nombre, descripcion<span class="signature-attributes">opt</span>, precio<span class="signature-attributes">opt</span>, categoria<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
     
 
     
@@ -215,7 +215,73 @@
 
             
 
-            <td class="description last"></td>
+            <td class="description last"><p>Sin ella, la base pone &quot;Sin descripción&quot; (la API la exige al crear).</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>precio</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"><p>Sin él, 0.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>categoria</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"><p>Sin ella, &quot;Sin categoría&quot;.</p></td>
         </tr>
 
     
@@ -256,7 +322,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line50">line 50</a>
+        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line53">line 53</a>
     </li></ul></dd>
     
 
@@ -285,7 +351,8 @@
 
         
 <div class="param-desc">
-    <p>El servicio creado, ya con su id.</p>
+    <p>El servicio creado, ya con su id. El precio llega
+como texto (&quot;12.50&quot;): así entrega pg las columnas NUMERIC.</p>
 </div>
 
 
@@ -415,7 +482,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line72">line 72</a>
+        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line77">line 77</a>
     </li></ul></dd>
     
 
@@ -901,7 +968,7 @@
     
 
     
-    <h4 class="name" id=".updateServiceById"><span class="type-signature">(static) </span>updateServiceById<span class="signature">(id, nombre<span class="signature-attributes">opt</span>, descripcion<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;(Object|null)>}</span></h4>
+    <h4 class="name" id=".updateServiceById"><span class="type-signature">(static) </span>updateServiceById<span class="signature">(id, nombre<span class="signature-attributes">opt</span>, descripcion<span class="signature-attributes">opt</span>, precio<span class="signature-attributes">opt</span>, categoria<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;(Object|null)>}</span></h4>
     
 
     
@@ -1041,6 +1108,72 @@
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>precio</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"><p>El 0 también se guarda.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>categoria</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -1078,7 +1211,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line62">line 62</a>
+        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line67">line 67</a>
     </li></ul></dd>
     
 
@@ -1146,13 +1279,13 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li><li><a href="module-utils_validaciones.html">utils/validaciones</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 01 2026 21:36:05 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 02 2026 16:59:08 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

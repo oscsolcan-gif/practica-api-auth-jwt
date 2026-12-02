@@ -1,17 +1,10 @@
 /**
  * Respuestas de error que comparten los dos controladores.
+ * El 400 por datos mal enviados no está aquí: lo contesta middlewares/validateInputs.
  * @module utils/respuestas
  */
 
 const CODIGO_VALOR_REPETIDO = "23505"; // código de PostgreSQL cuando se incumple un UNIQUE
-
-/**
- * Responde 400 cuando el id de la URL no es un entero positivo.
- * @param {Object} resp - Respuesta de Express.
- * @returns {Object} La respuesta enviada.
- */
-export const contestarIdNoValido = (resp) =>
-  resp.status(400).json({ ok: false, msg: "El id no es válido" });
 
 /**
  * Responde 404 cuando no hay ninguna fila con ese id.

@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de servicios y productos",
-    "version": "1.1.0",
-    "description": "API REST con Node.js, Express y PostgreSQL. No tiene inicio de sesión: es una práctica y no guarda datos personales."
+    "version": "1.2.0",
+    "description": "API REST con Node.js, Express y PostgreSQL. No tiene inicio de sesión: es una práctica y no guarda datos personales. Los datos se validan con express-validator. La versión 1.2.0 solo existe en local y no se ha desplegado: la API publicada en https://practica-api-postgresql.vercel.app sigue en la 1.1.0, que no tiene precio ni categoria y contesta los 400 de validación con otro formato."
   },
   "servers": [
     {
       "url": "/api/v1",
-      "description": "El mismo servidor que sirve esta página"
+      "description": "El mismo servidor que sirve esta página. La 1.2.0 solo en local; la URL publicada sigue en la 1.1.0"
     }
   ],
   "tags": [
@@ -44,7 +44,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Elemento"
+                        "$ref": "#/components/schemas/Servicio"
                       }
                     }
                   }
@@ -56,7 +56,9 @@
                     {
                       "id": 1,
                       "nombre": "Diseño web",
-                      "descripcion": "Hacemos tu página web"
+                      "descripcion": "Hacemos tu página web",
+                      "precio": "12.50",
+                      "categoria": "Web"
                     }
                   ]
                 }
@@ -90,11 +92,13 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ElementoNuevo"
+                "$ref": "#/components/schemas/ServicioNuevo"
               },
               "example": {
                 "nombre": "Diseño web",
-                "descripcion": "Hacemos tu página web"
+                "descripcion": "Hacemos tu página web",
+                "precio": 12.5,
+                "categoria": "Web"
               }
             }
           }
@@ -114,7 +118,7 @@
                       "type": "string"
                     },
                     "servicio": {
-                      "$ref": "#/components/schemas/Elemento"
+                      "$ref": "#/components/schemas/Servicio"
                     }
                   }
                 },
@@ -124,7 +128,9 @@
                   "servicio": {
                     "id": 1,
                     "nombre": "Diseño web",
-                    "descripcion": "Hacemos tu página web"
+                    "descripcion": "Hacemos tu página web",
+                    "precio": "12.50",
+                    "categoria": "Web"
                   }
                 }
               }
@@ -135,11 +141,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "Revisa los datos: nombre (obligatorio, hasta 150 letras) y descripcion (texto)"
+                "examples": {
+                  "sinNombre": {
+                    "summary": "No se envía nombre",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "nombre": {
+                          "type": "field",
+                          "msg": "Escribe el nombre: tiene que ser un texto",
+                          "path": "nombre",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "precioNegativo": {
+                    "summary": "precio -1",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "precio": {
+                          "type": "field",
+                          "value": -1,
+                          "msg": "El precio tiene que ser un número entre 0 y 99999999.99",
+                          "path": "precio",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "categoriaVacia": {
+                    "summary": "categoria solo con espacios",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "categoria": {
+                          "type": "field",
+                          "value": "",
+                          "msg": "La categoría no puede estar vacía",
+                          "path": "categoria",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -202,7 +250,7 @@
                       "type": "string"
                     },
                     "servicio": {
-                      "$ref": "#/components/schemas/Elemento"
+                      "$ref": "#/components/schemas/Servicio"
                     }
                   }
                 },
@@ -212,22 +260,37 @@
                   "servicio": {
                     "id": 1,
                     "nombre": "Diseño web",
-                    "descripcion": "Hacemos tu página web"
+                    "descripcion": "Hacemos tu página web",
+                    "precio": "12.50",
+                    "categoria": "Web"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "El id no es un entero positivo",
+            "description": "El id no es válido: tiene que ser un entero de 1 a 2147483647, sin ceros delante",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "El id no es válido"
+                "examples": {
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -279,11 +342,13 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ElementoCambios"
+                "$ref": "#/components/schemas/ServicioCambios"
               },
               "example": {
                 "nombre": "Diseño web",
-                "descripcion": "Hacemos tu página web"
+                "descripcion": "Hacemos tu página web",
+                "precio": 12.5,
+                "categoria": "Web"
               }
             }
           }
@@ -303,7 +368,7 @@
                       "type": "string"
                     },
                     "servicio": {
-                      "$ref": "#/components/schemas/Elemento"
+                      "$ref": "#/components/schemas/Servicio"
                     }
                   }
                 },
@@ -313,22 +378,52 @@
                   "servicio": {
                     "id": 1,
                     "nombre": "Diseño web",
-                    "descripcion": "Hacemos tu página web"
+                    "descripcion": "Hacemos tu página web",
+                    "precio": "12.50",
+                    "categoria": "Web"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Id o datos no válidos, o no se envía ningún campo",
+            "description": "Id o datos no válidos, o no se envía ningún campo (error en errors[\"\"]). Si el JSON está mal escrito, el 400 lo da Express sin cuerpo JSON",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "No hay nada que cambiar: envía nombre o descripcion"
+                "examples": {
+                  "sinDatos": {
+                    "summary": "Cuerpo vacío {}",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "": {
+                          "type": "field",
+                          "value": {},
+                          "msg": "No hay nada que cambiar: envía nombre, descripcion, precio o categoria",
+                          "path": "",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -404,7 +499,7 @@
                       "type": "string"
                     },
                     "servicio": {
-                      "$ref": "#/components/schemas/Elemento"
+                      "$ref": "#/components/schemas/Servicio"
                     }
                   }
                 },
@@ -414,22 +509,37 @@
                   "servicio": {
                     "id": 1,
                     "nombre": "Diseño web",
-                    "descripcion": "Hacemos tu página web"
+                    "descripcion": "Hacemos tu página web",
+                    "precio": "12.50",
+                    "categoria": "Web"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "El id no es un entero positivo",
+            "description": "El id no es válido: tiene que ser un entero de 1 a 2147483647, sin ceros delante",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "El id no es válido"
+                "examples": {
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -580,11 +690,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "Revisa los datos: nombre (obligatorio, hasta 150 letras) y descripcion (texto)"
+                "examples": {
+                  "sinNombre": {
+                    "summary": "No se envía nombre",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "nombre": {
+                          "type": "field",
+                          "msg": "Escribe el nombre: tiene que ser un texto",
+                          "path": "nombre",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "nombreVacio": {
+                    "summary": "nombre solo con espacios",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "nombre": {
+                          "type": "field",
+                          "value": "",
+                          "msg": "El nombre no puede estar vacío",
+                          "path": "nombre",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -664,15 +801,28 @@
             }
           },
           "400": {
-            "description": "El id no es un entero positivo",
+            "description": "El id no es válido: tiene que ser un entero de 1 a 2147483647, sin ceros delante",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "El id no es válido"
+                "examples": {
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -765,15 +915,43 @@
             }
           },
           "400": {
-            "description": "Id o datos no válidos, o no se envía ningún campo",
+            "description": "Id o datos no válidos, o no se envía ningún campo (error en errors[\"\"]). Si el JSON está mal escrito, el 400 lo da Express sin cuerpo JSON",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "No hay nada que cambiar: envía nombre o descripcion"
+                "examples": {
+                  "sinDatos": {
+                    "summary": "Cuerpo vacío {}",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "": {
+                          "type": "field",
+                          "value": {},
+                          "msg": "No hay nada que cambiar: envía nombre o descripcion",
+                          "path": "",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -866,15 +1044,28 @@
             }
           },
           "400": {
-            "description": "El id no es un entero positivo",
+            "description": "El id no es válido: tiene que ser un entero de 1 a 2147483647, sin ceros delante",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ErrorValidacion"
                 },
-                "example": {
-                  "ok": false,
-                  "msg": "El id no es válido"
+                "examples": {
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -917,7 +1108,7 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "description": "Entero positivo",
+        "description": "Entero de 1 a 2147483647, sin ceros delante. También se admite con el signo + (+5)",
         "schema": {
           "type": "integer",
           "minimum": 1,
@@ -936,7 +1127,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 150,
-            "description": "Único. No puede ser solo espacios"
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
           },
           "descripcion": {
             "type": "string",
@@ -947,19 +1138,21 @@
       "ElementoNuevo": {
         "type": "object",
         "required": [
-          "nombre"
+          "nombre",
+          "descripcion"
         ],
         "properties": {
           "nombre": {
             "type": "string",
             "minLength": 1,
             "maxLength": 150,
-            "description": "Único. No puede ser solo espacios"
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
           },
           "descripcion": {
             "type": "string",
-            "description": "Texto libre",
-            "default": "Sin descripción"
+            "maxLength": 1000,
+            "description": "Obligatoria. Texto no vacío (se quitan los espacios de los extremos), hasta 1000 letras",
+            "minLength": 1
           }
         }
       },
@@ -971,11 +1164,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 150,
-            "description": "Único. No puede ser solo espacios"
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
           },
           "descripcion": {
             "type": "string",
-            "description": "Texto libre"
+            "maxLength": 1000,
+            "description": "Opcional al editar, pero nunca vacía (se quitan los espacios de los extremos), hasta 1000 letras",
+            "minLength": 1
           }
         }
       },
@@ -988,6 +1183,167 @@
           },
           "msg": {
             "type": "string"
+          }
+        }
+      },
+      "Servicio": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Texto libre"
+          },
+          "precio": {
+            "type": "string",
+            "description": "La respuesta lo devuelve como texto con dos decimales, porque la columna es NUMERIC(10,2)",
+            "example": "12.50"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "Web"
+          }
+        }
+      },
+      "ServicioNuevo": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "descripcion"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Obligatoria. Texto no vacío (se quitan los espacios de los extremos), hasta 1000 letras",
+            "minLength": 1
+          },
+          "precio": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 99999999.99
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "De 0 a 99999999.99. Número o número escrito como texto (\"7.5\"). Con más de dos decimales, la base redondea",
+            "default": 0
+          },
+          "categoria": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "No puede ser solo espacios. Se guarda sin los espacios de los extremos",
+            "default": "Sin categoría"
+          }
+        }
+      },
+      "ServicioCambios": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Al menos uno de estos campos",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Único. No puede ser solo espacios. Se guarda sin los espacios de los extremos"
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Opcional al editar, pero nunca vacía (se quitan los espacios de los extremos), hasta 1000 letras",
+            "minLength": 1
+          },
+          "precio": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 99999999.99
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "De 0 a 99999999.99. Número o número escrito como texto (\"7.5\"). Con más de dos decimales, la base redondea"
+          },
+          "categoria": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "No puede ser solo espacios. Se guarda sin los espacios de los extremos"
+          }
+        }
+      },
+      "ErrorCampo": {
+        "type": "object",
+        "required": [
+          "type",
+          "msg",
+          "path",
+          "location"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "field"
+          },
+          "value": {
+            "description": "Lo recibido, de cualquier tipo (nombre y categoria, ya recortados). No sale si el dato no se envió"
+          },
+          "msg": {
+            "type": "string",
+            "description": "Qué está mal"
+          },
+          "path": {
+            "type": "string",
+            "description": "Nombre del campo; vacío cuando el error es del cuerpo entero"
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "body",
+              "params"
+            ]
+          }
+        }
+      },
+      "ErrorValidacion": {
+        "type": "object",
+        "required": [
+          "ok",
+          "errors"
+        ],
+        "description": "400 de validación. No lleva msg arriba: cada campo que falla es una clave de errors, con su primer error. El error de editar sin datos sale en la clave vacía, errors[\"\"]",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": false
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ErrorCampo"
+            }
           }
         }
       }

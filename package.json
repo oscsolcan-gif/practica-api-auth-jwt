@@ -1,6 +1,6 @@
 {
   "name": "practica-api-postgresql",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "API REST de servicios y productos con Node.js, Express y PostgreSQL (pg)",
   "main": "src/app.js",
   "scripts": {
@@ -18,6 +18,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "pg": "^8.23.1",
     "swagger-ui-express": "^5.0.1"

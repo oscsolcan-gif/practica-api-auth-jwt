@@ -1,11 +1,15 @@
 # API REST de servicios y productos
 
-API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, para gestionar servicios y productos. Versión 1.1.0 ([cambios](CHANGELOG.md)).
+API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, para gestionar servicios y productos, con los datos validados con **express-validator**. Versión 1.2.0 ([cambios](CHANGELOG.md)).
+
+> **La URL publicada sigue en la 1.1.0.** La 1.2.0 está en la rama `ejercicio-express-validator` y no está en producción.
+
+Seguridad: [docs/SEGURIDAD.md](docs/SEGURIDAD.md), revisada con la lista [OWASP Top 10:2025](https://top10.owasp.org/2025/). Lo que aquí se cuenta de `precio`, `categoria` y el formato del error 400 todavía no está publicado.
 
 | Qué | Dónde |
 |---|---|
-| API publicada | https://practica-api-postgresql.vercel.app |
-| Documentación Swagger | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
+| API publicada (versión 1.1.0) | https://practica-api-postgresql.vercel.app |
+| Documentación Swagger publicada (la de la 1.1.0; la de la 1.2.0, en local) | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
 | Documentación del código (JSDoc) | Ya generada en [docs/jsdoc](docs/jsdoc/index.html) (se abre descargándola); se rehace con `npm run docs` |
 | CORS: para qué sirve, configuración y prompts | [docs/CORS.md](docs/CORS.md) |
 | Cómo se trabajó con IA: plan, construcción y errores | [docs/PROCESO-CON-IA.md](docs/PROCESO-CON-IA.md) |
@@ -16,7 +20,7 @@ API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, pa
 Hace falta Node 24 o superior y PostgreSQL.
 
 1. Instalar las dependencias: `npm install`
-2. En pgAdmin, crear la base `api_node_pg` y ejecutar en ella `src/bbdd/tablas.sql`.
+2. En pgAdmin, crear la base `api_node_pg` y ejecutar en ella `src/bbdd/tablas.sql`. Si la base ya existía de la 1.1.0, se vuelve a ejecutar: añade `precio` y `categoria` a `servicios` sin borrar filas.
 3. Copiar `.env.template` como `.env` y escribir la contraseña de PostgreSQL en `PGPASSWORD`. El `.env` no se sube a Git.
 4. Comprobar la conexión: `node src/probar.js`
 5. Comprobar los modelos: `node src/probar-modelo.js` (crea una fila en cada tabla y la borra).
@@ -33,6 +37,8 @@ Hace falta Node 24 o superior y PostgreSQL.
 | `NODE_ENV` | detalle de los errores de Express | `production`: no enseña rutas internas |
 
 ## Despliegue
+Lo publicado es la **1.1.0**; estos pasos son los que se siguieron. Antes de publicar la 1.2.0 hay que ejecutar `src/bbdd/tablas.sql` en Supabase: sin las columnas nuevas, crear o editar un servicio daría un error 500. Como `ejercicio-ia-vercel` es la rama de producción, subir cambios a ella los publica.
+
 **Supabase (base de datos)**
 1. Proyecto en la región de Frankfurt, con la Data API apagada: aquí solo entra nuestra API.
 2. En el **SQL Editor**, ejecutar `src/bbdd/tablas.sql` (crea las tablas y activa la seguridad por filas).
@@ -75,18 +81,19 @@ src/
   config/db.js         conexión con PostgreSQL (Pool)
   config/cors.js       webs que pueden leer la API
   config/swagger.js    ficheros de la interfaz de Swagger
-  bbdd/tablas.sql      creación de las tablas
+  bbdd/tablas.sql      creación de las tablas (y columnas añadidas después)
   bbdd/consultas.js    las consultas SQL
   models/              ejecutan las consultas y devuelven los datos
-  controllers/         comprueban los datos y eligen el código de respuesta
-  routes/              verbo y camino de cada operación
-  utils/               validaciones y respuestas que se usan en varios sitios
+  controllers/         llaman al modelo y eligen el código de respuesta
+  routes/              verbo, camino y reglas de validación de cada operación
+  middlewares/         validateInputs.js: contesta 400 si alguna regla falla
+  utils/               respuestas de error que comparten los controladores
 pruebas/               probar-supabase.js y otra-web.js (CORS en el navegador)
 docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con capturas
 ```
 
 ## Cómo viaja una petición
-Ruta → controlador → modelo → consulta → PostgreSQL. La respuesta vuelve por el mismo camino.
+Ruta → reglas de `express-validator` → `validateInputs` → controlador → modelo → consulta → PostgreSQL. La respuesta vuelve por el mismo camino. Si una regla falla, `validateInputs` contesta 400 y no se llega al controlador. Las dos rutas que traen la lista entera no tienen reglas.
 
 ## Rutas
 Todas empiezan por `/api/v1` (en local, `http://localhost:3000/api/v1`).
@@ -106,14 +113,52 @@ Todas empiezan por `/api/v1` (en local, `http://localhost:3000/api/v1`).
 
 Los modelos tienen además `getServicesByName` y `getProductsByName`, que se prueban con `probar-modelo.js`.
 
-Ejemplo de Body para POST y PUT (formato raw, JSON):
+Ejemplo de Body para POST y PUT (formato raw, JSON), de un servicio y de un producto:
 ```json
-{ "nombre": "Diseño web", "descripcion": "Hacemos tu página web" }
+{ "nombre": "Diseño web", "descripcion": "Hacemos tu página web", "precio": 12.5, "categoria": "Web" }
 ```
+```json
+{ "nombre": "Teclado", "descripcion": "Teclado mecánico" }
+```
+
+## Datos que se admiten
+| Campo | En | Reglas | Si no se envía al crear |
+|---|---|---|---|
+| `nombre` | servicios y productos | texto, no vacío, hasta 150; se guarda sin espacios en los extremos; único | obligatorio |
+| `descripcion` | servicios y productos | texto, no vacío, hasta 1000; se guarda sin espacios en los extremos | obligatorio |
+| `precio` | solo servicios | número o texto, de 0 a 99999999.99 | 0 |
+| `categoria` | solo servicios | texto, no vacío, hasta 50; se guarda sin espacios en los extremos | «Sin categoría» |
+| `id` (en la URL) | servicios y productos | entero de 1 a 2147483647, sin ceros delante; se admite `+5` | |
+
+- Al editar todos los campos son opcionales, pero tiene que llegar al menos uno, y `nombre` y `descripcion` nunca pueden quedar vacíos. Enviar `null` no es lo mismo que no enviar el campo: da 400.
+- `precio` se admite solo como número o como texto (`"7.5"`); `true`, `null`, una lista o un objeto como `{"toString":0}` dan 400. Con más de dos decimales, la base redondea, y un número ínfimo como `"1e-100000"` se guarda como 0.00. La respuesta lo devuelve como texto (`"12.50"`).
+- Productos no tiene `precio` ni `categoria`: si se envían, se ignoran. Un `PUT` que solo traiga esos campos cuenta como «sin datos».
+
+### El error 400 de validación
+No lleva `msg` arriba. `errors` tiene una clave por cada campo que falla, con su primer error. Se usa `errors.mapped()` y no `errors.array()`: un solo error por campo y un objeto con clave por campo, cómodo para el front (`errors.precio.msg`).
+
+No se aplica `escape()`: la API contesta JSON y no pinta HTML, así que el dato se guarda como se escribe; escaparlo corresponde a quien lo pinte. El tema lo lista entre los sanitizadores, pero su ejemplo de rutas no lo usa.
+
+Ejemplo:
+```json
+{
+  "ok": false,
+  "errors": {
+    "precio": {
+      "type": "field",
+      "value": -1,
+      "msg": "El precio tiene que ser un número entre 0 y 99999999.99",
+      "path": "precio",
+      "location": "body"
+    }
+  }
+}
+```
+`value` no aparece si el dato no se envió. En los errores del `id`, `location` es `params`. El error de «editar sin datos» es del cuerpo entero y sale en `errors[""]`.
 
 ## Qué significa cada código
 - **200** todo correcto · **201** creado
-- **400** faltan datos o no son válidos
+- **400** faltan datos o no son válidos ([formato](#el-error-400-de-validación)). Los 404, 409 y 500 llevan `ok` y `msg`
 - **404** no existe ese id
 - **409** ya hay uno con ese nombre
 - **500** error del servidor (el detalle se ve en la terminal)
@@ -126,8 +171,9 @@ Ejemplo de Body para POST y PUT (formato raw, JSON):
 | `Pool` en lugar de `Client` | Una API recibe varias peticiones a la vez y el Pool reutiliza conexiones |
 | Consultas aparte y con `$1`, `$2` | Se evita la inyección SQL y se leen juntas |
 | El mismo nombre en consulta, modelo y controlador | Se sigue una petición de principio a fin sin perderse |
-| Un modelo y un controlador por recurso | Se entienden por separado; lo común está en `utils` |
-| Los datos se comprueban en el controlador | Un dato mal es un fallo de quien pide (400), no del servidor (500) |
+| Un modelo y un controlador por recurso | Se entienden por separado; las respuestas comunes están en `utils` |
+| Los datos se comprueban en las rutas con `express-validator` | Un dato mal es un fallo de quien pide (400), no del servidor (500), y el controlador recibe los datos ya validados |
+| `precio` en `NUMERIC(10,2)` | Guarda los decimales exactos |
 | `UNIQUE` en `nombre` | La base impide repetidos y la API lo traduce a 409 |
 | `PUT` cambia solo lo que se envía | `COALESCE` conserva el resto. En sentido estricto, un cambio parcial es un `PATCH` |
 | `RETURNING *` | Devuelve la fila sin otra consulta y, si no hay fila, se contesta 404 |
@@ -157,9 +203,9 @@ Con lo que explica el tema 3.10 (JWT), sin cambiar las rutas actuales de lectura
 6. Añadir a `docs/swagger.json` el esquema de seguridad `bearerAuth` y a la colección de Postman los casos «sin token» (401) y «con token» (200).
 
 ## Pruebas con Postman
-Importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. Contra la API publicada, cambiar la variable `raiz` de la colección por `https://practica-api-postgresql.vercel.app` (sin barra final) y guardar. La colección crea sus propios datos y los borra al terminar.
+Con la API arrancada en local, importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. La colección crea sus propios datos y los borra al terminar. Cada regla de validación tiene su caso, que comprueba el campo que sale en `errors`, y hay pruebas de `precio` y `categoria`. Son pruebas de la 1.2.0 (70 peticiones y 293 comprobaciones, [pruebas](docs/PRUEBAS.md)): contra la API publicada (1.1.0) no pasan. Cuando se publique la 1.2.0, basta cambiar la variable `raiz` de la colección por `https://practica-api-postgresql.vercel.app` (sin barra final) y guardar.
 
-Las capturas de la versión 1.0.0 están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Las capturas de las pruebas están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Nombres
 Verbo + recurso (en singular si es uno y en plural si son varios) y, si hace falta, `By` + el criterio. Se usa el mismo nombre en la consulta, en el modelo y en el controlador.

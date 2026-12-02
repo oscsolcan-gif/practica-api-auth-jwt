@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "API-SERVICIOS-PRODUCTOS",
-    "description": "Pruebas de la API de servicios y productos: 29 peticiones, cada una con sus comprobaciones.\n\n**Cómo se lanza:** en la variable `raiz` de la colección, la dirección de la API sin barra final (`http://localhost:3000` o `https://practica-api-postgresql.vercel.app`), guardar y pulsar **Run**, en el orden en que están.\n\n**Qué cubre:** por cada recurso, crear, leer, editar y eliminar, con sus errores (400, 404 y 409); al final, la documentación Swagger, CORS y un JSON mal escrito.\n\nLa colección crea sus propios datos y los elimina al terminar.",
+    "description": "Pruebas de la API de servicios y productos, versión 1.2.0: 62 peticiones y 253 comprobaciones.\n\n**Cómo se lanza:** en la variable `raiz` de la colección, la dirección de la API sin barra final (`http://localhost:3000`), guardar y pulsar **Run**, en el orden en que están. La API publicada sigue en la 1.1.0: contra ella estas pruebas no pasan.\n\n**Qué cubre:** por cada recurso, crear, leer, editar y eliminar, con sus errores (400, 404 y 409). Cada regla de las rutas tiene su caso, que comprueba el campo que sale en `errors` y su mensaje; editar sin datos sale en `errors[\"\"]`. También `precio` y `categoria` en servicios. Al final, la documentación Swagger, CORS y un JSON mal escrito.\n\nLa colección crea sus propios datos y los elimina al terminar. Si un caso que no debe crear nada creara una fila, la borra en el acto.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -28,6 +28,26 @@
     {
       "key": "nombreProducto",
       "value": ""
+    },
+    {
+      "key": "idServicioExtra",
+      "value": ""
+    },
+    {
+      "key": "idProductoExtra",
+      "value": ""
+    },
+    {
+      "key": "texto51",
+      "value": ""
+    },
+    {
+      "key": "texto151",
+      "value": ""
+    },
+    {
+      "key": "texto1001",
+      "value": ""
     }
   ],
   "item": [
@@ -39,8 +59,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"data es una lista\", () => pm.expect(Array.isArray(r.data)).to.eql(true));"
             ]
           }
         }
@@ -52,14 +74,15 @@
       }
     },
     {
-      "name": "SERVICIOS: crear un servicio",
+      "name": "SERVICIOS: crear un servicio con precio y categoria",
       "event": [
         {
           "listen": "prerequest",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.collectionVariables.set(\"nombreServicio\", \"Prueba \" + Date.now());"
+              "pm.collectionVariables.set(\"nombreServicio\", \"Prueba \" + Date.now());",
+              "pm.collectionVariables.set(\"idServicio\", \"0\");"
             ]
           }
         },
@@ -68,9 +91,16 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "if (r.servicio) {",
+              "  pm.collectionVariables.set(\"idServicio\", r.servicio.id);",
+              "}",
               "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
-              "pm.collectionVariables.set(\"idServicio\", pm.response.json().servicio.id);"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"El nombre se guarda sin los espacios de los extremos\", () => pm.expect(r.servicio.nombre).to.eql(pm.collectionVariables.get(\"nombreServicio\")));",
+              "pm.test(\"La descripción es la enviada\", () => pm.expect(r.servicio.descripcion).to.eql(\"Hacemos tu página web\"));",
+              "pm.test(\"El precio vuelve como texto 12.50\", () => pm.expect(r.servicio.precio).to.eql(\"12.50\"));",
+              "pm.test(\"La categoria se guarda sin los espacios de los extremos\", () => pm.expect(r.servicio.categoria).to.eql(\"Web\"));"
             ]
           }
         }
@@ -86,7 +116,57 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"{{nombreServicio}}\",\n  \"descripcion\": \"Hacemos tu página web\"\n}",
+          "raw": "{\n  \"nombre\": \"  {{nombreServicio}}  \",\n  \"descripcion\": \"Hacemos tu página web\",\n  \"precio\": 12.5,\n  \"categoria\": \"  Web  \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: crear solo con nombre y descripcion (valores por defecto)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"idServicioExtra\", \"0\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "if (r.servicio) {",
+              "  pm.collectionVariables.set(\"idServicioExtra\", r.servicio.id);",
+              "}",
+              "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"descripcion la enviada\", () => pm.expect(r.servicio.descripcion).to.eql(\"Solo lo obligatorio\"));",
+              "pm.test(\"precio por defecto 0.00\", () => pm.expect(r.servicio.precio).to.eql(\"0.00\"));",
+              "pm.test(\"categoria por defecto\", () => pm.expect(r.servicio.categoria).to.eql(\"Sin categoría\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreServicio}} B\", \"descripcion\": \"Solo lo obligatorio\" }",
           "options": {
             "raw": {
               "language": "json"
@@ -103,8 +183,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -120,13 +205,272 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"{{nombreServicio}}\",\n  \"descripcion\": \"Hacemos tu página web\"\n}",
+          "raw": "{ \"nombre\": \"{{nombreServicio}}\", \"descripcion\": \"Repetido\" }",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         }
+      }
+    },
+    {
+      "name": "SERVICIOS: traer un servicio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Trae precio y categoria\", () => pm.expect([r.servicio.precio, r.servicio.categoria]).to.eql([\"12.50\", \"Web\"]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer un servicio con el id escrito +id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"El signo + se admite y llega el mismo servicio\", () => pm.expect(r.servicio.id).to.eql(Number(pm.collectionVariables.get(\"idServicio\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/+{{idServicio}}",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: no admite letras\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/abc",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer con id 0",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: el mínimo es 1\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/0",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer con id mayor que el máximo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: el máximo es 2147483647\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/2147483648",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer con id con ceros delante",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: no admite ceros delante\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/007",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: también se comprueba al editar\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/abc",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"x\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: eliminar con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: también se comprueba al eliminar\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/servicios/abc",
+        "header": []
+      }
+    },
+    {
+      "name": "SERVICIOS: traer uno que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/servicios/2147483647",
+        "header": []
       }
     },
     {
@@ -137,8 +481,22 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, msg, path y location (sin value)\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: es obligatorio\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));"
             ]
           }
         }
@@ -164,76 +522,370 @@
       }
     },
     {
-      "name": "SERVICIOS: traer un servicio",
+      "name": "SERVICIOS: crear con tipos que no son",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/servicios/{{idServicio}}",
-        "header": []
-      }
-    },
-    {
-      "name": "SERVICIOS: traer con id mal formado",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion, precio, categoria\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"categoria\",\"descripcion\",\"nombre\",\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite un número\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));",
+              "pm.test(\"descripcion: no admite un número\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));",
+              "pm.test(\"precio: no admite una lista\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número\"));",
+              "pm.test(\"categoria: no admite un número\", () => pm.expect(r.errors[\"categoria\"].msg).to.eql(\"La categoría tiene que ser un texto\"));"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
-        "url": "{{base}}/servicios/abc",
-        "header": []
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": 25, \"descripcion\": 25, \"precio\": [5], \"categoria\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       }
     },
     {
-      "name": "SERVICIOS: traer uno que no existe",
+      "name": "SERVICIOS: crear sin descripcion",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
-        "url": "{{base}}/servicios/2147483647",
-        "header": []
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreServicio}} SD\" }"
+        },
+        "url": "{{base}}/servicios"
       }
     },
     {
-      "name": "SERVICIOS: editar un servicio por su id",
+      "name": "SERVICIOS: crear con la descripcion solo con espacios",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
-              "pm.test(\"El nombre se conserva\", () => pm.expect(pm.response.json().servicio.nombre).to.eql(pm.collectionVariables.get(\"nombreServicio\")));"
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción no puede estar vacía\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreServicio}} SE\", \"descripcion\": \"   \" }"
+        },
+        "url": "{{base}}/servicios"
+      }
+    },
+    {
+      "name": "SERVICIOS: crear con precio objeto {toString:0}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: precio\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"precio: mensaje\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreServicio}} PO\", \"descripcion\": \"x\", \"precio\": {\"toString\":0} }"
+        },
+        "url": "{{base}}/servicios"
+      }
+    },
+    {
+      "name": "SERVICIOS: crear con vacíos, descripción larga y precio que no es número",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"texto1001\", \"a\".repeat(1001));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion, precio, categoria\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"categoria\",\"descripcion\",\"nombre\",\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite solo espacios\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre no puede estar vacío\"));",
+              "pm.test(\"descripcion: no admite 1001 letras\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción admite hasta 1000 letras\"));",
+              "pm.test(\"precio: no admite letras\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número entre 0 y 99999999.99\"));",
+              "pm.test(\"categoria: no admite solo espacios\", () => pm.expect(r.errors[\"categoria\"].msg).to.eql(\"La categoría no puede estar vacía\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"   \", \"descripcion\": \"{{texto1001}}\", \"precio\": \"abc\", \"categoria\": \"   \" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: crear con textos largos, carácter nulo y precio negativo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"texto151\", \"a\".repeat(151));",
+              "pm.collectionVariables.set(\"texto51\", \"a\".repeat(51));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion, precio, categoria\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"categoria\",\"descripcion\",\"nombre\",\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite 151 letras\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre admite hasta 150 letras\"));",
+              "pm.test(\"descripcion: no admite el carácter nulo\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción tiene un carácter no permitido\"));",
+              "pm.test(\"precio: no admite negativos\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número entre 0 y 99999999.99\"));",
+              "pm.test(\"categoria: no admite 51 letras\", () => pm.expect(r.errors[\"categoria\"].msg).to.eql(\"La categoría admite hasta 50 letras\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{texto151}}\", \"descripcion\": \"a\\u0000b\", \"precio\": -1, \"categoria\": \"{{texto51}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: crear con carácter nulo y precio demasiado grande",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.servicio) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, precio, categoria\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"categoria\",\"nombre\",\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite el carácter nulo\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre tiene un carácter no permitido\"));",
+              "pm.test(\"precio: no admite más de 99999999.99\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número entre 0 y 99999999.99\"));",
+              "pm.test(\"categoria: no admite el carácter nulo\", () => pm.expect(r.errors[\"categoria\"].msg).to.eql(\"La categoría tiene un carácter no permitido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/servicios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"a\\u0000b\", \"descripcion\": \"Válida\", \"precio\": 100000000, \"categoria\": \"a\\u0000b\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con null en los cuatro campos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion, precio, categoria\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"categoria\",\"descripcion\",\"nombre\",\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: al editar, null no vale\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));",
+              "pm.test(\"descripcion: al editar, null no vale\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));",
+              "pm.test(\"precio: al editar, null no vale\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número\"));",
+              "pm.test(\"categoria: al editar, null no vale\", () => pm.expect(r.errors[\"categoria\"].msg).to.eql(\"La categoría tiene que ser un texto\"));"
             ]
           }
         }
@@ -249,13 +901,89 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{ \"descripcion\": \"Descripción nueva\" }",
+          "raw": "{ \"nombre\": null, \"descripcion\": null, \"precio\": null, \"categoria\": null }",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con la descripcion vacía",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "// Al editar no se crea ninguna fila: la red no hace falta",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción no puede estar vacía\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"\" }"
+        },
+        "url": "{{base}}/servicios/{{idServicio}}"
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con precio objeto {toString:0}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "// Al editar no se crea ninguna fila: la red no hace falta",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: precio\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"precio\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"precio: mensaje\", () => pm.expect(r.errors[\"precio\"].msg).to.eql(\"El precio tiene que ser un número\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": {\"toString\":0} }"
+        },
+        "url": "{{base}}/servicios/{{idServicio}}"
       }
     },
     {
@@ -266,8 +994,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: errors[\\\"\\\"]\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"errors[\\\"\\\"]: pide al menos un campo\", () => pm.expect(r.errors[\"\"].msg).to.eql(\"No hay nada que cambiar: envía nombre, descripcion, precio o categoria\"));"
             ]
           }
         }
@@ -293,6 +1031,264 @@
       }
     },
     {
+      "name": "SERVICIOS: editar solo la descripción",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\"),",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"12.50\",",
+              "  categoria: \"Web\"",
+              "};",
+              "pm.test(\"Cambia solo la descripción; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"Descripción nueva\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar solo el nombre, con espacios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"12.50\",",
+              "  categoria: \"Web\"",
+              "};",
+              "pm.test(\"Cambia solo el nombre, sin los espacios de los extremos\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"  {{nombreServicio}} editado  \" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar precio como texto y categoria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"7.50\",",
+              "  categoria: \"Marketing\"",
+              "};",
+              "pm.test(\"El texto \\\"7.5\\\" queda 7.50 y la categoria sin espacios; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": \"7.5\", \"categoria\": \"  Marketing  \" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con un precio ínfimo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"0.00\",",
+              "  categoria: \"Marketing\"",
+              "};",
+              "pm.test(\"\\\"1e-100000\\\" queda 0.00; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": \"1e-100000\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con más de dos decimales",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"13.00\",",
+              "  categoria: \"Marketing\"",
+              "};",
+              "pm.test(\"12.999 se redondea a 13.00; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": 12.999 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SERVICIOS: editar con precio 0",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idServicio\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\",",
+              "  precio: \"0.00\",",
+              "  categoria: \"Marketing\"",
+              "};",
+              "pm.test(\"El precio 0 se guarda; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/servicios/{{idServicio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": 0 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "SERVICIOS: editar uno que no existe",
       "event": [
         {
@@ -300,8 +1296,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -334,8 +1331,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Devuelve el servicio borrado\", () => pm.expect(r.servicio.id).to.eql(Number(pm.collectionVariables.get(\"idServicio\"))));"
             ]
           }
         }
@@ -354,8 +1353,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -367,6 +1367,28 @@
       }
     },
     {
+      "name": "SERVICIOS: eliminar el de los valores por defecto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Devuelve el servicio borrado\", () => pm.expect(r.servicio.id).to.eql(Number(pm.collectionVariables.get(\"idServicioExtra\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/servicios/{{idServicioExtra}}",
+        "header": []
+      }
+    },
+    {
       "name": "PRODUCTOS: traer todos los productos",
       "event": [
         {
@@ -374,8 +1396,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"data es una lista\", () => pm.expect(Array.isArray(r.data)).to.eql(true));"
             ]
           }
         }
@@ -394,7 +1418,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.collectionVariables.set(\"nombreProducto\", \"Prueba \" + Date.now());"
+              "pm.collectionVariables.set(\"nombreProducto\", \"Prueba \" + Date.now());",
+              "pm.collectionVariables.set(\"idProducto\", \"0\");"
             ]
           }
         },
@@ -403,9 +1428,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "if (r.producto) {",
+              "  pm.collectionVariables.set(\"idProducto\", r.producto.id);",
+              "}",
               "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
-              "pm.collectionVariables.set(\"idProducto\", pm.response.json().producto.id);"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"El nombre se guarda sin los espacios de los extremos\", () => pm.expect(r.producto.nombre).to.eql(pm.collectionVariables.get(\"nombreProducto\")));",
+              "pm.test(\"La descripción es la enviada\", () => pm.expect(r.producto.descripcion).to.eql(\"Camiseta de algodón\"));"
             ]
           }
         }
@@ -421,7 +1451,56 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"{{nombreProducto}}\",\n  \"descripcion\": \"Camiseta de algodón\"\n}",
+          "raw": "{\n  \"nombre\": \"  {{nombreProducto}}  \",\n  \"descripcion\": \"Camiseta de algodón\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: crear con precio y categoria (se ignoran)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"idProductoExtra\", \"0\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "if (r.producto) {",
+              "  pm.collectionVariables.set(\"idProductoExtra\", r.producto.id);",
+              "}",
+              "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"No tiene precio ni categoria\", () => pm.expect(Object.keys(r.producto).sort()).to.eql([\"descripcion\", \"id\", \"nombre\"]));",
+              "pm.test(\"descripcion la enviada\", () => pm.expect(r.producto.descripcion).to.eql(\"Con precio y categoria\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreProducto}} B\", \"descripcion\": \"Con precio y categoria\", \"precio\": -1, \"categoria\": [] }",
           "options": {
             "raw": {
               "language": "json"
@@ -438,8 +1517,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -455,13 +1539,272 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"{{nombreProducto}}\",\n  \"descripcion\": \"Camiseta de algodón\"\n}",
+          "raw": "{ \"nombre\": \"{{nombreProducto}}\", \"descripcion\": \"Repetido\" }",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         }
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer un producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Llega el producto creado\", () => pm.expect(r.producto.nombre).to.eql(pm.collectionVariables.get(\"nombreProducto\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/{{idProducto}}",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer un producto con el id escrito +id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"El signo + se admite y llega el mismo producto\", () => pm.expect(r.producto.id).to.eql(Number(pm.collectionVariables.get(\"idProducto\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/+{{idProducto}}",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: no admite letras\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/abc",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer con id 0",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: el mínimo es 1\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/0",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer con id mayor que el máximo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: el máximo es 2147483647\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/2147483648",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer con id con ceros delante",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: no admite ceros delante\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/007",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: editar con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: también se comprueba al editar\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/productos/abc",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"x\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: eliminar con id mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: id\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"id\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"id: también se comprueba al eliminar\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/productos/abc",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: traer uno que no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/productos/2147483647",
+        "header": []
       }
     },
     {
@@ -472,8 +1815,22 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, msg, path y location (sin value)\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: es obligatorio\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));"
             ]
           }
         }
@@ -499,76 +1856,319 @@
       }
     },
     {
-      "name": "PRODUCTOS: traer un producto",
+      "name": "PRODUCTOS: crear con tipos que no son",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/productos/{{idProducto}}",
-        "header": []
-      }
-    },
-    {
-      "name": "PRODUCTOS: traer con id mal formado",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\",\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite un número\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));",
+              "pm.test(\"descripcion: no admite un número\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
-        "url": "{{base}}/productos/abc",
-        "header": []
+        "method": "POST",
+        "url": "{{base}}/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": 25, \"descripcion\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       }
     },
     {
-      "name": "PRODUCTOS: traer uno que no existe",
+      "name": "PRODUCTOS: crear sin descripcion",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
-        "url": "{{base}}/productos/2147483647",
-        "header": []
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreProducto}} SD\" }"
+        },
+        "url": "{{base}}/productos"
       }
     },
     {
-      "name": "PRODUCTOS: editar un producto por su id",
+      "name": "PRODUCTOS: crear con la descripcion solo con espacios",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
-              "pm.test(\"El nombre se conserva\", () => pm.expect(pm.response.json().producto.nombre).to.eql(pm.collectionVariables.get(\"nombreProducto\")));"
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción no puede estar vacía\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{nombreProducto}} SE\", \"descripcion\": \"   \" }"
+        },
+        "url": "{{base}}/productos"
+      }
+    },
+    {
+      "name": "PRODUCTOS: crear con nombre vacío y descripción larga",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"texto1001\", \"a\".repeat(1001));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\",\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite solo espacios\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre no puede estar vacío\"));",
+              "pm.test(\"descripcion: no admite 1001 letras\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción admite hasta 1000 letras\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"   \", \"descripcion\": \"{{texto1001}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: crear con nombre largo y carácter nulo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"texto151\", \"a\".repeat(151));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\",\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite 151 letras\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre admite hasta 150 letras\"));",
+              "pm.test(\"descripcion: no admite el carácter nulo\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción tiene un carácter no permitido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"{{texto151}}\", \"descripcion\": \"a\\u0000b\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: crear con carácter nulo en el nombre",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "if (r.producto) {",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/productos/\" + r.producto.id, method: \"DELETE\" }, () => {});",
+              "}",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: no admite el carácter nulo\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"El nombre tiene un carácter no permitido\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"a\\u0000b\", \"descripcion\": \"Válida\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: editar con null en los dos campos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: nombre, descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\",\"nombre\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"nombre: al editar, null no vale\", () => pm.expect(r.errors[\"nombre\"].msg).to.eql(\"Escribe el nombre: tiene que ser un texto\"));",
+              "pm.test(\"descripcion: al editar, null no vale\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"Escribe la descripción: tiene que ser un texto\"));"
             ]
           }
         }
@@ -584,13 +2184,51 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{ \"descripcion\": \"Descripción nueva\" }",
+          "raw": "{ \"nombre\": null, \"descripcion\": null }",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         }
+      }
+    },
+    {
+      "name": "PRODUCTOS: editar con la descripcion vacía",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
+              "// Al editar no se crea ninguna fila: la red no hace falta",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: descripcion\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"descripcion\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => pm.expect(Object.keys(error).filter((k) => k !== \"value\").sort()).to.eql([\"location\", \"msg\", \"path\", \"type\"])); // value no sale si el campo no se envía",
+              "});",
+              "pm.test(\"descripcion: mensaje\", () => pm.expect(r.errors[\"descripcion\"].msg).to.eql(\"La descripción no puede estar vacía\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"\" }"
+        },
+        "url": "{{base}}/productos/{{idProducto}}"
       }
     },
     {
@@ -601,8 +2239,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: errors[\\\"\\\"]\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"errors[\\\"\\\"]: pide al menos un campo\", () => pm.expect(r.errors[\"\"].msg).to.eql(\"No hay nada que cambiar: envía nombre o descripcion\"));"
             ]
           }
         }
@@ -628,6 +2276,132 @@
       }
     },
     {
+      "name": "PRODUCTOS: editar solo con precio y categoria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+              "pm.test(\"En errors sale exactamente: errors[\\\"\\\"]\", () => pm.expect(Object.keys(r.errors).sort()).to.eql([\"\"]));",
+              "pm.test(\"Formato: sin msg arriba y cada error con type, value, msg, path y location\", () => {",
+              "  pm.expect(Object.keys(r).sort()).to.eql([\"errors\", \"ok\"]);",
+              "  Object.entries(r.errors).forEach(([campo, error]) => {",
+              "    pm.expect(Object.keys(error).sort()).to.eql([\"location\", \"msg\", \"path\", \"type\", \"value\"]);",
+              "    pm.expect([error.type, error.path, error.location]).to.eql([\"field\", campo, campo === \"id\" ? \"params\" : \"body\"]);",
+              "  });",
+              "});",
+              "pm.test(\"errors[\\\"\\\"]: precio y categoria no cuentan como datos\", () => pm.expect(r.errors[\"\"].msg).to.eql(\"No hay nada que cambiar: envía nombre o descripcion\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/productos/{{idProducto}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"precio\": 5, \"categoria\": \"Web\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: editar solo la descripción",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idProducto\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreProducto\"),",
+              "  descripcion: \"Descripción nueva\"",
+              "};",
+              "pm.test(\"Cambia solo la descripción; precio y categoria se ignoran\", () => pm.expect(r.producto).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/productos/{{idProducto}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"descripcion\": \"Descripción nueva\", \"precio\": 5, \"categoria\": \"Web\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRODUCTOS: editar solo el nombre, con espacios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "const esperado = {",
+              "  id: Number(pm.collectionVariables.get(\"idProducto\")),",
+              "  nombre: pm.collectionVariables.get(\"nombreProducto\") + \" editado\",",
+              "  descripcion: \"Descripción nueva\"",
+              "};",
+              "pm.test(\"Cambia solo el nombre, sin los espacios de los extremos\", () => pm.expect(r.producto).to.eql(esperado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/productos/{{idProducto}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"  {{nombreProducto}} editado  \" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "PRODUCTOS: editar uno que no existe",
       "event": [
         {
@@ -635,8 +2409,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -669,8 +2444,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"ok es true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Devuelve el producto borrado\", () => pm.expect(r.producto.id).to.eql(Number(pm.collectionVariables.get(\"idProducto\"))));"
             ]
           }
         }
@@ -689,8 +2466,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const r = pm.response.json();",
               "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"ok es false\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+              "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
             ]
           }
         }
@@ -698,6 +2476,28 @@
       "request": {
         "method": "DELETE",
         "url": "{{base}}/productos/{{idProducto}}",
+        "header": []
+      }
+    },
+    {
+      "name": "PRODUCTOS: eliminar el que traía precio y categoria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+              "pm.test(\"Devuelve el producto borrado\", () => pm.expect(r.producto.id).to.eql(Number(pm.collectionVariables.get(\"idProductoExtra\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/productos/{{idProductoExtra}}",
         "header": []
       }
     },

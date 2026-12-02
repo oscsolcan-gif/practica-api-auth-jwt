@@ -2,7 +2,26 @@
 
 Las versiones siguen el [versionado semántico](https://semver.org/lang/es/).
 
+## 1.2.0 · 02-12-2026
+En la rama `ejercicio-express-validator`, no en producción: la API publicada sigue en la 1.1.0.
+
+### Añadido
+- Validación de los datos con `express-validator`: reglas y mensajes en `src/routes/` y middleware `src/middlewares/validateInputs.js`.
+- Columnas `precio` (`NUMERIC(10,2)`) y `categoria` (`VARCHAR(50)`), solo en `servicios`. Son opcionales al crear (0 y «Sin categoría»). `src/bbdd/tablas.sql` las añade también a una tabla que ya exista.
+- En Swagger, esquemas propios de servicio y del error de validación.
+- Límite de 1000 en `descripcion`, contado como el de `nombre`.
+- Colección de Postman: 70 peticiones y 293 comprobaciones, pasadas con Newman.
+
+### Cambiado
+- **El 400 de validación cambia de forma y no es compatible con el anterior:** ya no trae `msg` arriba, sino `errors` con un error por campo. Editar sin datos sale en `errors[""]`.
+- `nombre` admite hasta 150 caracteres contados como los cuenta la base.
+- El `id` admite además el signo + (`+5`).
+- **`descripcion` es obligatoria al crear** (servicios y productos), con `trim` y no vacía; al editar es opcional pero nunca vacía. Por la API ya no se crea con «Sin descripción».
+- `precio` solo admite número o texto: `{"toString":0}` daba un error 500 en HTML y ahora da 400.
+- Se borra `src/utils/validaciones.js`: los controladores reciben los datos ya validados.
+
 ## 1.1.0 · 01-12-2026
+
 ### Añadido
 - Documentación con JSDoc (`npm run docs`, con la salida ya generada en `docs/jsdoc`) y con Swagger en `/api-docs`.
 - CORS configurable con `CORS_ORIGIN`.

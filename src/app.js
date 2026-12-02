@@ -19,7 +19,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // Todavía no se usa un manejador de errores propio (indicación del curso).
-// Los fallos previos al controlador, como un JSON mal escrito, los contesta Express.
+// Un fallo al leer la petición, como un JSON mal escrito, lo contesta Express.
 // En modo "production" contesta solo el nombre del error y deja el detalle en la terminal;
 // en modo desarrollo enviaría al cliente las rutas internas del servidor.
 app.set("env", process.env.NODE_ENV || "production");

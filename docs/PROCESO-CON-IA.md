@@ -71,3 +71,47 @@ Ese último punto es la diferencia más grande con lo que se enseña, y el tema 
 - Revisar el `.gitignore` al empezar, no al final.
 - Si algo pide tarjeta, decidir la alternativa en el plan y no a mitad del trabajo.
 - Añadir inicio de sesión con JWT; los pasos están en el [README](../README.md#cómo-se-corregiría-en-la-próxima-versión).
+
+## 9. 02-12-2026: validaciones con express-validator (versión 1.2.0)
+- **Con qué:** Claude Code con Claude Sonnet 5.5.
+- **Qué se pedía:** validar con `express-validator` la práctica del 01-12 y, añadido en clase, `precio` y `categoria` solo en `servicios`. Fuente: tema `03-node.js/express_validator.md` del repositorio del curso; no hubo enunciado escrito.
+- **Reparto:** la IA escribió el código, las pruebas, la colección y la documentación. La persona validó el plan, copió el `.env`, ejecutó el `ALTER` en pgAdmin y lanzó el Run en Postman.
+- **Plan antes de ejecutar:** antes de escribir las reglas se midió qué dejaba pasar cada validador (por ejemplo, `trim().notEmpty()` admitía números y listas) y se decidió el arreglo de cada caso.
+- **Lo que salió mal:** `precio: "1e-100000"` pasaba `isFloat()` y daba un error 500. Se arregló con `.toFloat()`: de 2 fallos en 231 casos a 0.
+- **Comprobaciones:** 231 casos con Node en una base `scratch_` borrada al terminar, y Run de la colección en Postman, 253 de 253. Tras el cierre (apartado 10), 70 peticiones y 293 comprobaciones con Newman ([pruebas](PRUEBAS.md)).
+- **Estado:** la 1.2.0 está en la rama `ejercicio-express-validator` y no está en producción; la API publicada sigue en la 1.1.0.
+
+## 10. Cierre de la 1.2.0: cómo se ha trabajado
+
+### Flujo
+```mermaid
+flowchart TD
+  A[Tema express_validator.md del curso] --> B[Plan propuesto por la IA]
+  B --> C{La persona valida o corrige}
+  C --> D[La IA escribe reglas y comentarios]
+  D --> E[Pruebas en base scratch_ que se borra al salir]
+  E -->|falla| D
+  E --> F[Colección ajustada y Run con Newman]
+  F --> G[Mutación en una copia: los casos nuevos tienen que caer]
+  G --> H[Documentos al día: README, Swagger, CHANGELOG, PRUEBAS]
+  H --> I[La persona decide subir a la rama ejercicio-express-validator]
+```
+
+### Cocreación
+La IA propuso las reglas y los casos de prueba y explicó el motivo de cada uno; la persona decidió el alcance, cortó lo que no pedía el tema y fijó dónde se sube. Ninguna decisión de las de abajo la tomó la IA sola: o la decidió la persona, o es una propuesta de la IA que la persona aceptó.
+
+### Decisiones
+| Decisión | Opciones | Elegida | Por qué | Fuente | Quién decide |
+|---|---|---|---|---|---|
+| `descripcion` al crear | opcional con «Sin descripción» por defecto / obligatoria | obligatoria, con `trim` y `notEmpty`; al editar opcional pero nunca vacía | es lo que hace el ejemplo de rutas del tema | `MATERIAL/fs_ft_octubre_26`, tema `03-node.js/express_validator.md`, ejemplo de rutas (hacia las líneas 190-230) | la persona |
+| Largo máximo de `descripcion` | `isLength()` / contar caracteres como `nombre` | 1000, con la misma función que `nombre` | `isLength()` no cuenta algunos caracteres como los cuenta la base | `src/routes/serviciosRoutes.js` (comentario de `cabeEn`) | propuesta de la IA aceptada |
+| Tipo de `precio` | solo `isFloat()` / exigir antes número o texto | número o texto, después `isFloat()` | `{"toString":0}` daba un 500 en HTML (comprobado); `false`, `null` y `true` ya daban 400 | prueba con la API en base `scratch_` | propuesta de la IA aceptada |
+| `escape()` | aplicarlo / no aplicarlo | no | la API contesta JSON y no pinta HTML; el dato se guarda como se escribe; escapar corresponde a quien lo pinte | el tema lo lista entre los sanitizadores, pero su ejemplo de rutas no lo usa | la persona |
+| Forma del 400 | `errors.array()` / `errors.mapped()` | `mapped()` | un solo error por campo y un objeto con clave por campo, cómodo para el front | `src/middlewares/validateInputs.js`; documentación oficial de express-validator, `validationResult` (https://express-validator.github.io/docs/api/validation-result; página no vuelta a abrir en este cierre) | propuesta de la IA aceptada |
+| Dónde se sube | repositorio nuevo / rama nueva del de ayer | rama `ejercicio-express-validator` de `practica-api-postgresql` | mismo proyecto, se ve la diferencia, conserva el historial y no toca `ejercicio-ia-vercel` | — | la persona |
+| Cómo se pasa la colección | aplicación Postman / Newman | Newman | se puede repetir sin manos y contra una base `scratch_` | — | la persona |
+
+### Lo que hay que decir con honestidad
+- Las páginas oficiales de express-validator se contrastaron **después** de escribir el código, no antes. La comparación curso frente a documentación oficial está en el informe de auditoría de esta sesión, fuera del repositorio.
+- No se ha comprobado: el Run desde la aplicación Postman con la colección nueva (la captura 10 es histórica, de 253); la versión 1.2.0 desplegada en Vercel; el número de línea exacto del ejemplo del tema, que se cita por aproximación.
+- Seguridad: se revisa en una auditoría aparte, en [SEGURIDAD.md](SEGURIDAD.md); aquí no se sacan conclusiones.

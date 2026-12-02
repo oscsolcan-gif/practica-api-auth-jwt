@@ -6,11 +6,22 @@
 -- SERIAL: la base pone el id sola. VARCHAR(150): un nombre es corto.
 -- TEXT: la descripción puede ser larga.
 -- UNIQUE impide dos filas con el mismo nombre (la API contesta 409)
+-- NUMERIC(10,2): para precios, guarda los decimales exactos (tema 3.7.b).
+-- CHECK impide un precio negativo. Solo servicios lleva precio y categoría.
 CREATE TABLE IF NOT EXISTS servicios (
   id SERIAL PRIMARY KEY,
   nombre VARCHAR(150) NOT NULL UNIQUE,
-  descripcion TEXT DEFAULT 'Sin descripción'
+  descripcion TEXT DEFAULT 'Sin descripción',
+  precio NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (precio >= 0),
+  categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría'
 );
+
+-- Si servicios ya existía sin precio ni categoría, IF NOT EXISTS no la cambia.
+-- Esto añade las columnas: las filas que hubiera quedan con el valor por defecto.
+-- Se puede repetir sin error.
+ALTER TABLE servicios
+  ADD COLUMN IF NOT EXISTS precio NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (precio >= 0),
+  ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría';
 
 CREATE TABLE IF NOT EXISTS productos (
   id SERIAL PRIMARY KEY,
