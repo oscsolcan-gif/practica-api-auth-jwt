@@ -70,7 +70,7 @@ Ese último punto es la diferencia más grande con lo que se enseña, y el tema 
 - Probar el despliegue real antes de dar por buena una simulación.
 - Revisar el `.gitignore` al empezar, no al final.
 - Si algo pide tarjeta, decidir la alternativa en el plan y no a mitad del trabajo.
-- Añadir inicio de sesión con JWT; los pasos están en el [README](../README.md#cómo-se-corregiría-en-la-próxima-versión).
+- Añadir inicio de sesión con JWT: hecho en la versión 1.3.0 (apartado 11).
 
 ## 9. 02-12-2026: validaciones con express-validator (versión 1.2.0)
 - **Con qué:** Claude Code con Claude Sonnet 5.5.
@@ -115,3 +115,15 @@ La IA propuso las reglas y los casos de prueba y explicó el motivo de cada uno;
 - Las páginas oficiales de express-validator se contrastaron **después** de escribir el código, no antes. La comparación curso frente a documentación oficial está en el informe de auditoría de esta sesión, fuera del repositorio.
 - No se ha comprobado: el Run desde la aplicación Postman con la colección nueva (la captura 10 es histórica, de 253); la versión 1.2.0 desplegada en Vercel; el número de línea exacto del ejemplo del tema, que se cita por aproximación.
 - Seguridad: se revisa en una auditoría aparte, en [SEGURIDAD.md](SEGURIDAD.md); aquí no se sacan conclusiones.
+
+
+## 11. 03-12-2026: usuarios con JWT y rutas protegidas (versión 1.3.0)
+- **Con qué:** Claude Code con Claude Sonnet 5.5.
+- **Qué se pedía:** los cinco puntos de la práctica del tema 3.10 del curso.
+- **Reparto:** la persona decidió el alcance (incluido el punto 5 y un repositorio nuevo), validó cada paso y lanzó la colección de usuarios (puntos 1 a 4) en Postman; por la noche pidió a la IA lanzar las dos colecciones finales desde la aplicación; la IA escribió el código, los comentarios, las colecciones, las pruebas y la documentación.
+- **Orden:** tabla `users` → token y cookie → esqueleto de las cuatro rutas → registro → validaciones → login → `validarJWT` y renovación → `esAdminRole` y perfil → colección → rutas protegidas de productos.
+- **Diseño antes de probar:** para el punto 5 se escribieron 17 salidas esperadas (quién entra, con qué y qué responde) antes de probarlas.
+- **Lo que salió mal y se corrigió:** el 400 de validación devolvía la contraseña enviada; los límites de las reglas no coincidían con las columnas; Postman guardaba la cookie sola y una prueba «sin token» podía dar 200.
+- **Revisión independiente:** un segundo agente, sin acceso a escribir, comparó el código y la documentación con el enunciado. Dio los cinco puntos por cumplidos y encontró frases desfasadas en README, CORS y este documento, que se corrigieron.
+- **Comprobaciones:** Newman sobre una base local de usar y tirar y nueve protecciones rotas a propósito en una copia, las nueve detectadas ([pruebas](PRUEBAS.md), apartado 7).
+- **No comprobado:** la versión 1.3.0 no está desplegada.

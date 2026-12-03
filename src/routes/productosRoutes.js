@@ -1,14 +1,18 @@
 /**
- * Rutas de productos, montadas también bajo /api/v1.
+ * Rutas de productos, montadas también bajo /api/v1. Son las rutas protegidas de la práctica 3.10.
  * Como en servicios, cada ruta que recibe datos lleva sus reglas y, el último, validateInputs.
  *
- * | Verbo | Ruta (bajo /api/v1) | Controlador |
- * |---|---|---|
- * | GET | /productos | getAllProducts |
- * | GET | /productos/:id | getProductById |
- * | POST | /productos | createProduct |
- * | PUT | /productos/:id | updateProductById |
- * | DELETE | /productos/:id | deleteProductById |
+ * | Verbo | Ruta (bajo /api/v1) | Controlador | Quién entra |
+ * |---|---|---|---|
+ * | GET | /productos | getAllProducts | cualquiera (ruta pública) |
+ * | GET | /productos/:id | getProductById | cualquiera (ruta pública) |
+ * | POST | /productos | createProduct | quien tenga un token válido |
+ * | PUT | /productos/:id | updateProductById | quien tenga un token válido |
+ * | DELETE | /productos/:id | deleteProductById | solo rol admin |
+ *
+ * El token llega en la cabecera "Authorization: Bearer <token>" o en la cookie "token".
+ * El orden de cada lista es: quién eres (401), qué puedes (403), qué envías (400).
+ * Así quien no puede entrar no recibe pistas sobre los datos.
  *
  * @module routes/productosRoutes
  */
@@ -22,6 +26,8 @@ import {
   deleteProductById
 } from "../controllers/productosController.js";
 import { validateInputs } from "../middlewares/validateInputs.js";
+import { validarJWT } from "../middlewares/validarJWT.js";
+import { esAdminRole } from "../middlewares/esAdminRole.js";
 
 const router = express.Router();
 
@@ -61,15 +67,22 @@ const reglaHayDatos = body()
   .custom((cuerpo) => CAMPOS.some((campo) => cuerpo?.[campo] !== undefined))
   .withMessage("No hay nada que cambiar: envía nombre o descripcion");
 
+// Rutas públicas (sin token)
 router.get("/productos", getAllProducts);
 router.get("/productos/:id", [reglaId, validateInputs], getProductById);
-router.post("/productos", [reglaNombre(), reglaDescripcion(), validateInputs], createProduct);
+
+// Ruta protegida: cualquier usuario autenticado
+router.post("/productos", [validarJWT, reglaNombre(), reglaDescripcion(), validateInputs], createProduct);
 // PUT es el verbo de editar. Solo cambia los campos que se envían.
+// El enunciado no lo nombra; se protege como el POST para que no se pueda editar sin identificarse.
 router.put(
   "/productos/:id",
-  [reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), validateInputs],
+  [validarJWT, reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), validateInputs],
   updateProductById
 );
-router.delete("/productos/:id", [reglaId, validateInputs], deleteProductById);
+
+// Ruta protegida por rol: solo usuarios con rol admin.
+// esAdminRole va siempre después de validarJWT, que es quien deja req.role.
+router.delete("/productos/:id", [validarJWT, esAdminRole, reglaId, validateInputs], deleteProductById);
 
 export default router;

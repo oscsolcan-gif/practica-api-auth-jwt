@@ -2,6 +2,22 @@
 
 Las versiones siguen el [versionado semántico](https://semver.org/lang/es/).
 
+## 1.3.0 · 03-12-2026
+Práctica del tema 3.10. No está desplegada.
+
+### Añadido
+- Usuarios: tabla `users`, registro, login, renovación del token y perfil bajo `/api/auth`, con `bcryptjs`, `jsonwebtoken` y cookie `HttpOnly`.
+- Middlewares `validarJWT` (401) y `esAdminRole` (403).
+- Variable `JWT_SECRET_KEY`.
+- En Swagger, las rutas de usuarios y el botón Authorize.
+- Colección `API-AUTH` de Postman: 58 peticiones y 117 pruebas, con las rutas protegidas por cabecera y por cookie.
+- Paquetes `bcryptjs`, `jsonwebtoken` y `cookie-parser`.
+- Comentarios JSDoc de los ficheros nuevos y documentación generada.
+
+### Cambiado
+- **No es compatible con lo anterior:** en productos, `POST` y `PUT` piden token y `DELETE` pide rol `admin`. `GET` sigue público y servicios no cambia.
+- La colección de servicios y productos entra como administrador y manda su token en productos: 71 peticiones y 295 pruebas.
+
 ## 1.2.0 · 02-12-2026
 En la rama `ejercicio-express-validator`, no en producción: la API publicada sigue en la 1.1.0.
 

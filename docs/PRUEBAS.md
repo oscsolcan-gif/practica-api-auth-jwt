@@ -82,3 +82,39 @@ Lanzado por la persona en la aplicación Postman el 02-12-2026 a las 16:13, cont
 
 ### Casos de validación con Node
 Aparte de la colección, la IA lanzó con Node 231 casos contra una base de pruebas `scratch_`, que se borró al terminar. Había 2 fallos: `precio: "1e-100000"` (texto) pasaba `isFloat()` y daba un error 500. Se añadió `.toFloat()` y quedaron **231 casos, 0 fallos**.
+
+
+## 7. Versión 1.3.0: usuarios con JWT y rutas protegidas (03-12-2026)
+Con Newman 6.2.3 (el ejecutor de Postman por línea de comandos, no la aplicación), sobre una base local de usar y tirar que se borra al terminar, con las dos colecciones seguidas y la primera repetida.
+
+| Colección | Peticiones | Pruebas | Fallos |
+|---|---|---|---|
+| `API-AUTH` | 58 | 117 | 0 |
+| `API-SERVICIOS-PRODUCTOS` | 71 | 295 | 0 |
+| `API-AUTH`, segunda pasada | 58 | 117 | 0 |
+
+**En la aplicación Postman** (03-12-2026), sobre otra base local de usar y tirar. Los dos Run los lanzó la IA desde la aplicación, a petición de la persona.
+
+| Colección | Hora | Pruebas | Pasan | Fallan | Errores |
+|---|---|---|---|---|---|
+| `API-AUTH` | 22:45 | 117 | 117 | 0 | 0 |
+| `API-SERVICIOS-PRODUCTOS` | 22:46 | 295 | 295 | 0 | 0 |
+
+![Run de API-AUTH en Postman: 117 de 117](capturas/run-postman-api-auth-1.3.0.jpg)
+![Run de API-SERVICIOS-PRODUCTOS en Postman: 295 de 295](capturas/run-postman-servicios-1.3.0.jpg)
+
+**Pruebas de las pruebas.** En una copia del código se rompe una protección cada vez; la colección tiene que ponerse en rojo.
+
+| Rotura | Pruebas en rojo |
+|---|---|
+| `renew` sin `validarJWT` | 9 |
+| `profile` sin `esAdminRole` | 3 |
+| login sin comparar la contraseña | 2 |
+| registro sin el límite de 6 a 10 | 3 |
+| `POST` de productos sin token | 7 |
+| `PUT` de productos sin token | 3 |
+| `DELETE` sin rol `admin` | 12 |
+| `DELETE` sin ninguna protección | 16 |
+| `validarJWT` sin leer la cookie | 10 |
+
+La comprobación que pide el punto 5 (token por `Authorization: Bearer` y por cookie `HttpOnly`, con 200, 401 y 403) está en la carpeta «5 · Productos protegidos» de `API-AUTH`.

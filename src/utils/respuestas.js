@@ -1,5 +1,5 @@
 /**
- * Respuestas de error que comparten los dos controladores.
+ * Respuestas de error que comparten los controladores.
  * El 400 por datos mal enviados no está aquí: lo contesta middlewares/validateInputs.
  * @module utils/respuestas
  */
@@ -9,7 +9,7 @@ const CODIGO_VALOR_REPETIDO = "23505"; // código de PostgreSQL cuando se incump
 /**
  * Responde 404 cuando no hay ninguna fila con ese id.
  * @param {Object} resp - Respuesta de Express.
- * @param {string} recurso - "servicio" o "producto".
+ * @param {string} recurso - "servicio", "producto" o "usuario".
  * @returns {Object} La respuesta enviada.
  */
 export const contestarNoExiste = (resp, recurso) =>
@@ -20,7 +20,7 @@ export const contestarNoExiste = (resp, recurso) =>
  * porque enseñarlo al cliente daría pistas sobre la base de datos.
  * @param {Object} resp - Respuesta de Express.
  * @param {Object} error - El error capturado; pg pone su código en `code`.
- * @param {string} recurso - "servicio" o "producto", para el mensaje.
+ * @param {string} recurso - "servicio", "producto" o "usuario", para el mensaje.
  * @returns {Object} La respuesta enviada: 409 si el nombre se repite y 500 en el resto.
  */
 export const contestarError = (resp, error, recurso) => {

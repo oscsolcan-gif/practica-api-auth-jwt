@@ -22,18 +22,26 @@ const contestarEmailRepetido = (resp) =>
  * El role no se lee de req.body: cualquiera podría registrarse como admin.
  * @param {Object} req - req.body lleva name, email y password.
  * @param {Object} resp
+ * @method createUser
+ * @async
+ * @memberof module:controllers/authController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const createUser = async (req, resp) => {
   try {
+    // 1 · Recoger: solo estos tres campos, uno a uno
     const { name, email, password } = req.body;
 
+    // 2 · Comprobar: si el correo ya está, se corta aquí
     const existe = await userModel.findUserByEmail(email);
     if (existe) return contestarEmailRepetido(resp);
 
-    // El hash no se puede deshacer; el 10 es lo que cuesta calcularlo
+    // 3 · Transformar. El hash no se puede deshacer; el 10 es lo que cuesta calcularlo
     const hash = bcrypt.hashSync(password, 10);
+    // 4 · Guardar
     const usuario = await userModel.createNewUser({ name, email, password: hash });
 
+    // 5 · Responder: el token va en la cookie y en el JSON
     const token = generateJWT({ uid: usuario.id, name: usuario.name, role: usuario.role });
     setTokenCookie(resp, token);
 
@@ -52,26 +60,33 @@ export const createUser = async (req, resp) => {
  * correo está registrado. Se hace como pide el enunciado.
  * @param {Object} req - req.body lleva email y password.
  * @param {Object} resp
+ * @method loginUser
+ * @async
+ * @memberof module:controllers/authController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const loginUser = async (req, resp) => {
   try {
+    // 1 · Recoger
     const { email, password } = req.body;
 
+    // 2 · ¿Existe ese correo?
     const usuario = await userModel.findUserByEmail(email);
     if (!usuario) {
       return resp.status(400).json({ ok: false, msg: "No hay usuario con ese email" });
     }
 
-    // usuario.password es el hash guardado
+    // 3 · ¿La contraseña es la suya? usuario.password es el hash guardado
     const passwordOk = bcrypt.compareSync(password, usuario.password);
     if (!passwordOk) {
       return resp.status(400).json({ ok: false, msg: "La contraseña no es válida" });
     }
 
+    // 4 · Token nuevo, en la cookie y en el JSON
     const token = generateJWT({ uid: usuario.id, name: usuario.name, role: usuario.role });
     setTokenCookie(resp, token);
 
-    // Se elige campo a campo: "usuario" lleva el hash y no puede salir entero
+    // 5 · Responder. Se elige campo a campo: "usuario" lleva el hash y no puede salir entero
     const user = { name: usuario.name, email, uid: usuario.id, role: usuario.role };
 
     return resp.status(200).json({ ok: true, msg: "login de usuario", user, token });
@@ -86,6 +101,10 @@ export const loginUser = async (req, resp) => {
  * de rol no se nota hasta volver a entrar.
  * @param {Object} req - validarJWT ha dejado uid, name y role.
  * @param {Object} resp
+ * @method renewToken
+ * @async
+ * @memberof module:controllers/authController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const renewToken = async (req, resp) => {
   try {
@@ -104,6 +123,10 @@ export const renewToken = async (req, resp) => {
  * qué devolver: se envían sus datos leídos de la base, sin la contraseña.
  * @param {Object} req - validarJWT ha dejado uid.
  * @param {Object} resp
+ * @method getUserProfile
+ * @async
+ * @memberof module:controllers/authController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const getUserProfile = async (req, resp) => {
   try {

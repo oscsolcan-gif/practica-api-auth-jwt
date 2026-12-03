@@ -16,6 +16,10 @@ export const userModel = {
    * contraseña, así que esta fila no se envía nunca al cliente.
    * @param {string} email
    * @returns {Promise<Object|null>} El usuario, o null si no existe.
+   * @method findUserByEmail
+   * @async
+   * @memberof module:models/userModel.userModel
+   * @throws Si la consulta falla.
    */
   async findUserByEmail(email) {
     const { rows } = await pool.query(usersQueries.findUserByEmail, [email]);
@@ -26,6 +30,10 @@ export const userModel = {
    * Busca un usuario por su id, sin la contraseña.
    * @param {number} id
    * @returns {Promise<Object|null>} El usuario, o null si no existe.
+   * @method findUserById
+   * @async
+   * @memberof module:models/userModel.userModel
+   * @throws Si la consulta falla.
    */
   async findUserById(id) {
     const { rows } = await pool.query(usersQueries.findUserById, [id]);
@@ -41,6 +49,10 @@ export const userModel = {
    * @param {string} datos.password - Hash, nunca la contraseña en claro.
    * @param {string} [datos.role] - "user" si no se indica.
    * @returns {Promise<Object>} El usuario creado, sin la contraseña.
+   * @method createNewUser
+   * @async
+   * @memberof module:models/userModel.userModel
+   * @throws Si la consulta falla; con un email repetido, error.code 23505.
    */
   async createNewUser({ name, email, password, role = "user" }) {
     const { rows } = await pool.query(usersQueries.createNewUser, [name, email, password, role]);

@@ -43,57 +43,226 @@
 
 
     <section>
-        <article><h1>API REST de servicios y productos</h1>
-<p>API REST básica con <strong>Node.js</strong>, <strong>Express</strong> y <strong>PostgreSQL</strong> usando <strong>pg</strong>, para gestionar servicios y productos, con los datos validados con <strong>express-validator</strong>. Versión 1.2.0 (<a href="CHANGELOG.md">cambios</a>).</p>
+        <article><h1>API REST con usuarios y JWT</h1>
+<p>Práctica del tema 3.10 (JWT y protección de rutas): API con <strong>Node.js</strong>, <strong>Express</strong> y <strong>PostgreSQL</strong> (<strong>pg</strong>) con registro, login, token en cookie <code>HttpOnly</code> y rutas protegidas por token y por rol. Parte de la API de servicios y productos de las prácticas anteriores. Versión 1.3.0 (<a href="CHANGELOG.md">cambios</a>).</p>
 <blockquote>
-<p><strong>La URL publicada sigue en la 1.1.0.</strong> La 1.2.0 está en la rama <code>ejercicio-express-validator</code> y no está en producción. Lo que aquí se cuenta de <code>precio</code>, <code>categoria</code> y el formato del error 400 todavía no está publicado.</p>
+<p><strong>Esta versión no está desplegada.</strong> La API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios.</p>
 </blockquote>
+<h2>La práctica 3.10, punto por punto</h2>
 <table>
 <thead>
 <tr>
-<th>Qué</th>
+<th>Punto</th>
+<th>Qué pide</th>
+<th>Dónde está</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Rutas de autenticación con sus validaciones</td>
+<td><code>src/routes/authRoutes.js</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Registro, login y renovación del token</td>
+<td><code>src/controllers/authController.js</code>, <code>src/utils/jwt.js</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>validarJWT</code> y <code>esAdminRole</code></td>
+<td><code>src/middlewares/</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Modelo de usuario</td>
+<td><code>src/bbdd/tablas.sql</code>, <code>src/models/userModel.js</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rutas protegidas</td>
+<td><code>src/routes/productosRoutes.js</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Usuarios y rutas protegidas</h2>
+<table>
+<thead>
+<tr>
+<th>Verbo</th>
+<th>Ruta</th>
+<th>Quién entra</th>
+<th>Respuestas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/new</code></td>
+<td>cualquiera</td>
+<td>201 · 400 · 500</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth</code></td>
+<td>cualquiera</td>
+<td>200 · 400 · 500</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/auth/renew</code></td>
+<td>con token</td>
+<td>200 · 401 · 500</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/auth/profile</code></td>
+<td>solo <code>admin</code></td>
+<td>200 · 401 · 403 · 404 · 500</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/productos</code> y <code>/:id</code></td>
+<td>cualquiera</td>
+<td>200 · 400 · 404 · 500</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/productos</code></td>
+<td>con token</td>
+<td>201 · 400 · 401 · 409 · 500</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/productos/:id</code></td>
+<td>con token</td>
+<td>200 · 400 · 401 · 404 · 409 · 500</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/productos/:id</code></td>
+<td>solo <code>admin</code></td>
+<td>200 · 400 · 401 · 403 · 404 · 500</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>El token va en la cabecera <code>Authorization: Bearer &lt;token&gt;</code> o en la cookie <code>token</code> (si vienen las dos, manda la cabecera). Dura 2 horas.</li>
+<li><strong>401</strong> es «no sé quién eres» y <strong>403</strong> es «sé quién eres y no puedes».</li>
+<li>Todos se registran como <code>user</code>. Para hacer a alguien administrador, en pgAdmin: <code>UPDATE users SET role = 'admin' WHERE email = '...';</code> y volver a hacer login.</li>
+<li>El enunciado no nombra el <code>PUT</code>: se protege como el <code>POST</code>.</li>
+<li>Las rutas de <code>servicios</code> siguen abiertas: la práctica pide un archivo de rutas protegidas y pone <code>productos</code> de ejemplo.</li>
+<li>La práctica pone <code>/api/productos</code> como ejemplo; aquí las rutas de productos siguen en <code>/api/v1/productos</code>, donde ya estaban.</li>
+</ul>
+<h3>Registro y login: qué se envía y qué responde</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>En</th>
+<th>Reglas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>registro</td>
+<td>texto, no vacío, hasta 100; se guarda sin espacios en los extremos</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>registro y login</td>
+<td>texto con forma de correo, hasta 150; único</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>registro y login</td>
+<td>texto de 6 a 10 caracteres; se guarda cifrada (bcrypt) y nunca se devuelve</td>
+</tr>
+</tbody>
+</table>
+<p>Body de <code>POST /api/auth/new</code> (raw, JSON):</p>
+<pre class="prettyprint source lang-json"><code>{ &quot;name&quot;: &quot;Ana&quot;, &quot;email&quot;: &quot;ana@ejemplo.test&quot;, &quot;password&quot;: &quot;secreto1&quot; }
+</code></pre>
+<p>Body de <code>POST /api/auth</code>:</p>
+<pre class="prettyprint source lang-json"><code>{ &quot;email&quot;: &quot;ana@ejemplo.test&quot;, &quot;password&quot;: &quot;secreto1&quot; }
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Código y <code>msg</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registro correcto</td>
+<td>201 · «usuario registrado», con <code>token</code> y la cookie</td>
+</tr>
+<tr>
+<td>Email ya registrado</td>
+<td>400 · «Ya existe un usuario con ese email»</td>
+</tr>
+<tr>
+<td>Login correcto</td>
+<td>200 · «login de usuario», con <code>user</code>, <code>token</code> y la cookie</td>
+</tr>
+<tr>
+<td>Email que no existe</td>
+<td>400 · «No hay usuario con ese email»</td>
+</tr>
+<tr>
+<td>Contraseña que no es</td>
+<td>400 · «La contraseña no es válida»</td>
+</tr>
+<tr>
+<td>Sin token · token que no vale</td>
+<td>401 · «No hay token en la petición» · «Token no válido»</td>
+</tr>
+<tr>
+<td>Rol <code>user</code> en una ruta de admin</td>
+<td>403 · «No tienes permisos de administrador»</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Documentación</th>
 <th>Dónde</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>API publicada (versión 1.1.0)</td>
-<td>https://practica-api-postgresql.vercel.app</td>
+<td>Swagger</td>
+<td><code>/api-docs/</code> con la API arrancada</td>
 </tr>
 <tr>
-<td>Documentación Swagger publicada (la de la 1.1.0; la de la 1.2.0, en local)</td>
-<td><a href="https://practica-api-postgresql.vercel.app/api-docs/">https://practica-api-postgresql.vercel.app/api-docs/</a></td>
+<td>JSDoc</td>
+<td><a href="docs/jsdoc/index.html">docs/jsdoc</a>, se rehace con <code>npm run docs</code></td>
 </tr>
 <tr>
-<td>Documentación del código (JSDoc)</td>
-<td>Ya generada en <a href="docs/jsdoc/index.html">docs/jsdoc</a> (se abre descargándola); se rehace con <code>npm run docs</code></td>
+<td>Pruebas de usuarios y rutas protegidas</td>
+<td><code>API-AUTH.postman_collection.json</code></td>
 </tr>
 <tr>
-<td>CORS: para qué sirve, configuración y prompts</td>
-<td><a href="docs/CORS.md">docs/CORS.md</a></td>
+<td>Pruebas de servicios y productos</td>
+<td><code>API-SERVICIOS-PRODUCTOS.postman_collection.json</code></td>
 </tr>
 <tr>
-<td>Cómo se trabajó con IA: plan, construcción y errores</td>
-<td><a href="docs/PROCESO-CON-IA.md">docs/PROCESO-CON-IA.md</a></td>
-</tr>
-<tr>
-<td>Base de datos</td>
-<td>Supabase (PostgreSQL), Frankfurt</td>
-</tr>
-<tr>
-<td>Back</td>
-<td>Vercel, Frankfurt (<a href="#por-qu%C3%A9-el-back-est%C3%A1-en-vercel-y-no-en-render">por qué no Render</a>)</td>
+<td>Seguridad · CORS · proceso con IA</td>
+<td><a href="docs/SEGURIDAD.md">docs/SEGURIDAD.md</a> · <a href="docs/CORS.md">docs/CORS.md</a> · <a href="docs/PROCESO-CON-IA.md">docs/PROCESO-CON-IA.md</a></td>
 </tr>
 </tbody>
 </table>
 <h2>Cómo ponerla en marcha en local</h2>
-<p>Hace falta Node 24 o superior y PostgreSQL.</p>
+<p>Hace falta Node 24, 25 o 26 (<code>engines</code> de <code>package.json</code>: <code>&gt;=24 &lt;27</code>) y PostgreSQL.</p>
 <ol>
 <li>Instalar las dependencias: <code>npm install</code></li>
 <li>En pgAdmin, crear la base <code>api_node_pg</code> y ejecutar en ella <code>src/bbdd/tablas.sql</code>. Si la base ya existía de la 1.1.0, se vuelve a ejecutar: añade <code>precio</code> y <code>categoria</code> a <code>servicios</code> sin borrar filas.</li>
-<li>Copiar <code>.env.template</code> como <code>.env</code> y escribir la contraseña de PostgreSQL en <code>PGPASSWORD</code>. El <code>.env</code> no se sube a Git.</li>
+<li>Copiar <code>.env.template</code> como <code>.env</code> y escribir la contraseña de PostgreSQL en <code>PGPASSWORD</code> y una clave larga al azar en <code>JWT_SECRET_KEY</code> (se genera con <code>node -p &quot;require('crypto').randomBytes(32).toString('hex')&quot;</code>). El <code>.env</code> no se sube a Git.</li>
 <li>Comprobar la conexión: <code>node src/probar.js</code></li>
-<li>Comprobar los modelos: <code>node src/probar-modelo.js</code> (crea una fila en cada tabla y la borra).</li>
+<li>Comprobar los modelos: <code>node src/probar-modelo.js</code> (crea una fila en <code>servicios</code> y otra en <code>productos</code> y las borra).</li>
 <li>Arrancar: <code>npm start</code> y abrir <code>http://localhost:3000</code>, que lleva a la documentación.</li>
 </ol>
 <h2>Variables de entorno</h2>
@@ -132,14 +301,19 @@
 <td>todas</td>
 </tr>
 <tr>
+<td><code>JWT_SECRET_KEY</code></td>
+<td>clave con la que se firman los tokens</td>
+<td>no hay login: el registro guarda el usuario y contesta 500</td>
+</tr>
+<tr>
 <td><code>NODE_ENV</code></td>
-<td>detalle de los errores de Express</td>
-<td><code>production</code>: no enseña rutas internas</td>
+<td>con <code>production</code>, la cookie del token sale con <code>Secure</code> (solo HTTPS) y Express no enseña rutas internas</td>
+<td>Express se comporta como en <code>production</code>, pero la cookie sale <strong>sin</strong> <code>Secure</code>: en local es lo que interesa; publicada tiene que valer <code>production</code></td>
 </tr>
 </tbody>
 </table>
 <h2>Despliegue</h2>
-<p>Lo publicado es la <strong>1.1.0</strong>; estos pasos son los que se siguieron. Antes de publicar la 1.2.0 hay que ejecutar <code>src/bbdd/tablas.sql</code> en Supabase: sin las columnas nuevas, crear o editar un servicio daría un error 500. Como <code>ejercicio-ia-vercel</code> es la rama de producción, subir cambios a ella los publica.</p>
+<p>Lo publicado es la <strong>1.1.0</strong>, desde el repositorio de la práctica anterior (<a href="https://github.com/oscsolcan-gif/practica-api-postgresql">practica-api-postgresql</a>); los pasos de abajo son los que se siguieron allí, y las ramas que se citan son de ese repositorio, no de este. Para publicar esta versión haría falta además <code>JWT_SECRET_KEY</code>, <code>NODE_ENV=production</code> y ejecutar <code>src/bbdd/tablas.sql</code> en Supabase: sin las columnas nuevas ni la tabla <code>users</code>, daría errores 500. Como <code>ejercicio-ia-vercel</code> es la rama de producción de aquel repositorio, subir cambios a ella los publica.</p>
 <p><strong>Supabase (base de datos)</strong></p>
 <ol>
 <li>Proyecto en la región de Frankfurt, con la Data API apagada: aquí solo entra nuestra API.</li>
@@ -151,7 +325,7 @@
 </ol>
 <p><strong>Vercel (back)</strong></p>
 <ol>
-<li>Nuevo proyecto importando este repositorio con la rama <code>ejercicio-ia-vercel</code>, plan Hobby (gratuito).</li>
+<li>Nuevo proyecto importando <code>practica-api-postgresql</code> con la rama <code>ejercicio-ia-vercel</code>, plan Hobby (gratuito).</li>
 <li>Marcar esa rama como rama de producción (<strong>Settings → Environments → Production</strong>).</li>
 <li>Variables: <code>PGHOST</code>, <code>PGPORT=6543</code>, <code>PGUSER</code>, <code>PGDATABASE</code>, <code>PGPASSWORD</code> y <code>PGSSL_CA=certs/supabase-ca.crt</code>. La contraseña solo se escribe allí.</li>
 <li><code>vercel.json</code> ya fija la región Frankfurt e incluye los ficheros que la API lee del disco.</li>
@@ -163,7 +337,7 @@
 <li><strong>Qué pasó (01-12-2026):</strong> lo intenté cinco veces con el plan gratuito (0 $/mes) y al crear el servicio salía el aviso <strong>«Add Card»</strong>, que pide registrar una tarjeta: «Render will perform a temporary authorization for $1 USD. You won't be charged».</li>
 <li><strong>Por qué sale:</strong> es un control de verificación que no sale a todas las cuentas. A la mía le ha salido y Render no indica el motivo.</li>
 <li><strong>Decisión:</strong> no poner una tarjeta de crédito y desplegar el back en <strong>Vercel</strong>, la otra alternativa que nos enseñaron, también gratuita. Lo he comentado en clase con el equipo docente.</li>
-<li><strong>Qué se mantiene:</strong> la base de datos en Supabase. La versión preparada para Render está en la rama <code>ejercicio-ia</code>.</li>
+<li><strong>Qué se mantiene:</strong> la base de datos en Supabase. La versión preparada para Render está en la rama <code>ejercicio-ia</code> de <code>practica-api-postgresql</code>.</li>
 </ul>
 <table>
 <thead>
@@ -205,15 +379,15 @@
   models/              ejecutan las consultas y devuelven los datos
   controllers/         llaman al modelo y eligen el código de respuesta
   routes/              verbo, camino y reglas de validación de cada operación
-  middlewares/         validateInputs.js: contesta 400 si alguna regla falla
-  utils/               respuestas de error que comparten los controladores
+  middlewares/         validateInputs (400), validarJWT (401) y esAdminRole (403)
+  utils/               respuestas de error comunes y jwt.js (token y cookie)
 pruebas/               probar-supabase.js y otra-web.js (CORS en el navegador)
 docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con capturas
 </code></pre>
 <h2>Cómo viaja una petición</h2>
 <p>Ruta → reglas de <code>express-validator</code> → <code>validateInputs</code> → controlador → modelo → consulta → PostgreSQL. La respuesta vuelve por el mismo camino. Si una regla falla, <code>validateInputs</code> contesta 400 y no se llega al controlador. Las dos rutas que traen la lista entera no tienen reglas.</p>
 <h2>Rutas</h2>
-<p>Todas empiezan por <code>/api/v1</code> (en local, <code>http://localhost:3000/api/v1</code>).</p>
+<p>Las de servicios y productos empiezan por <code>/api/v1</code> (en local, <code>http://localhost:3000/api/v1</code>).</p>
 <table>
 <thead>
 <tr>
@@ -270,19 +444,19 @@ docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con ca
 <td>POST</td>
 <td><code>/productos</code></td>
 <td><code>createProduct</code></td>
-<td>201 · 400 · 409 · 500</td>
+<td>201 · 400 · 401 · 409 · 500</td>
 </tr>
 <tr>
 <td>PUT</td>
 <td><code>/productos/:id</code></td>
 <td><code>updateProductById</code></td>
-<td>200 · 400 · 404 · 409 · 500</td>
+<td>200 · 400 · 401 · 404 · 409 · 500</td>
 </tr>
 <tr>
 <td>DELETE</td>
 <td><code>/productos/:id</code></td>
 <td><code>deleteProductById</code></td>
-<td>200 · 400 · 404 · 500</td>
+<td>200 · 400 · 401 · 403 · 404 · 500</td>
 </tr>
 </tbody>
 </table>
@@ -361,7 +535,8 @@ docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con ca
 <h2>Qué significa cada código</h2>
 <ul>
 <li><strong>200</strong> todo correcto · <strong>201</strong> creado</li>
-<li><strong>400</strong> faltan datos o no son válidos (<a href="#el-error-400-de-validaci%C3%B3n">formato</a>). Los 404, 409 y 500 llevan <code>ok</code> y <code>msg</code></li>
+<li><strong>401</strong> falta el token o no vale · <strong>403</strong> el rol no permite esa operación</li>
+<li><strong>400</strong> faltan datos o no son válidos (<a href="#el-error-400-de-validaci%C3%B3n">formato</a>). Los 401, 403, 404, 409 y 500 llevan <code>ok</code> y <code>msg</code>; en usuarios, el email repetido y los datos de acceso que no cuadran son 400 con <code>ok</code> y <code>msg</code></li>
 <li><strong>404</strong> no existe ese id</li>
 <li><strong>409</strong> ya hay uno con ese nombre</li>
 <li><strong>500</strong> error del servidor (el detalle se ve en la terminal)</li>
@@ -452,25 +627,19 @@ docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con ca
 </table>
 <h2>Lo que todavía no hace</h2>
 <ul>
-<li>No tiene inicio de sesión: quien conozca la dirección puede leer, crear, editar y borrar. Es una decisión consciente: el ejercicio no pedía autenticación y los datos son de prueba, sin datos personales. CORS no lo evita, porque solo limita lo que lee un navegador y Postman o <code>curl</code> llaman igual (ver <a href="docs/CORS.md">docs/CORS.md</a>).</li>
+<li>Las rutas de <code>servicios</code> no piden token: quien conozca la dirección puede crear, editar y borrar servicios.</li>
+<li>No limita los intentos de login, y la contraseña tiene como máximo 10 caracteres (lo pide el enunciado).</li>
+<li>No hay cierre de sesión ni forma de anular un token. Además, <code>renew</code> copia el rol del token anterior sin mirar la base: a quien se le quite el rol (o se le borre) lo conserva mientras renueve antes de que caduque.</li>
+<li>Sin <code>JWT_SECRET_KEY</code>, el registro guarda el usuario y contesta 500.</li>
+<li>El email distingue mayúsculas y minúsculas.</li>
 <li><code>Diseño web</code> y <code>diseño web</code> cuentan como nombres distintos.</li>
 <li>Una ruta que no existe contesta la página 404 de Express, no un JSON.</li>
 <li>Las listas se devuelven enteras, sin paginar.</li>
 <li><code>getServicesByName</code> y <code>getProductsByName</code> no tienen ruta propia.</li>
 </ul>
-<h3>Cómo se corregiría en la próxima versión</h3>
-<p>Con lo que explica el tema 3.10 (JWT), sin cambiar las rutas actuales de lectura:</p>
-<ol>
-<li>Crear la tabla <code>usuarios</code> y guardar la contraseña cifrada con <code>bcrypt</code>, nunca en claro.</li>
-<li>Añadir las rutas <code>POST /auth/new</code> (registro) y <code>POST /auth</code> (inicio de sesión), que devuelven un token firmado con <code>jsonwebtoken</code>.</li>
-<li>Guardar la clave de firma del token como variable de entorno (<code>JWT_SECRET</code>), como el resto de claves.</li>
-<li>Escribir el middleware <code>validarJWT</code>: sin token contesta <strong>401</strong>, con token no válido también, y con token válido pasa al controlador con <code>next()</code>.</li>
-<li>Ponerlo delante de <code>POST</code>, <code>PUT</code> y <code>DELETE</code>, y dejar <code>GET</code> público. Más adelante se podría separar por roles (el ejemplo <code>isAdmin</code> de clase).</li>
-<li>Añadir a <code>docs/swagger.json</code> el esquema de seguridad <code>bearerAuth</code> y a la colección de Postman los casos «sin token» (401) y «con token» (200).</li>
-</ol>
 <h2>Pruebas con Postman</h2>
-<p>Con la API arrancada en local, importar <code>API-SERVICIOS-PRODUCTOS.postman_collection.json</code> y pulsar <strong>Run</strong>. La colección crea sus propios datos y los borra al terminar. Cada regla de validación tiene su caso, que comprueba el campo que sale en <code>errors</code>, y hay pruebas de <code>precio</code> y <code>categoria</code>. Son pruebas de la 1.2.0 (70 peticiones y 293 comprobaciones, <a href="docs/PRUEBAS.md">pruebas</a>): contra la API publicada (1.1.0) no pasan. Cuando se publique la 1.2.0, basta cambiar la variable <code>raiz</code> de la colección por <code>https://practica-api-postgresql.vercel.app</code> (sin barra final) y guardar.</p>
-<p>Las capturas de las pruebas están en <a href="docs/PRUEBAS.md">docs/PRUEBAS.md</a>.</p>
+<p>Con la API arrancada en local sobre una base de pruebas y con un administrador <code>admin@prueba.test</code> (contraseña de prueba en las variables de cada colección), importar las dos colecciones y pulsar <strong>Run</strong> en cada una, enteras y en orden. <code>API-AUTH</code> prueba usuarios y rutas protegidas; <code>API-SERVICIOS-PRODUCTOS</code> hace primero login como ese administrador y manda su token al crear, editar y borrar productos.</p>
+<p>Comprobado el 03-12-2026 con Newman 6.2.3 sobre una base local de usar y tirar: <code>API-AUTH</code>, 58 peticiones y 117 pruebas; <code>API-SERVICIOS-PRODUCTOS</code>, 71 peticiones y 295 pruebas; sin fallos. Detalle en <a href="docs/PRUEBAS.md">docs/PRUEBAS.md</a>, cuyas capturas son de versiones anteriores.</p>
 <h2>Nombres</h2>
 <p>Verbo + recurso (en singular si es uno y en plural si son varios) y, si hace falta, <code>By</code> + el criterio. Se usa el mismo nombre en la consulta, en el modelo y en el controlador.</p></article>
     </section>
@@ -483,13 +652,13 @@ docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con ca
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 02 2026 16:59:08 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 22:16:42 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

@@ -10,6 +10,8 @@
  * @param {Object} resp
  * @param {Function} next
  * @returns {Object|undefined} La respuesta 403 si no es administrador.
+ * @method esAdminRole
+ * @memberof module:middlewares/esAdminRole
  */
 export const esAdminRole = (req, resp, next) => {
   if (req.role !== "admin") {

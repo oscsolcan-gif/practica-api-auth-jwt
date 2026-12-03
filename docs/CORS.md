@@ -6,7 +6,7 @@
 
 **Con más precisión.** Un **origen** es protocolo, dominio y puerto: `http://localhost:5500` y `http://localhost:3000` son distintos porque cambia el puerto. El navegador aplica la [política del mismo origen](https://developer.mozilla.org/es/docs/Web/Security/Same-origin_policy) y CORS son las cabeceras con las que el servidor autoriza a otro. Antes de un `DELETE`, un `PUT` o un Body en JSON, pregunta primero con una petición `OPTIONS` (*preflight*).
 
-**Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación, que esta práctica no tiene.
+**Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación: desde la 1.3.0 la hay en productos y en usuarios (token JWT), no en servicios.
 
 ### Por qué lo he puesto así
 | Nº | Lo que he hecho | Por qué | Qué gano | Dónde lo he visto |
@@ -15,7 +15,7 @@
 | 2 | `app.use(...)`, para toda la API | Es un middleware **de aplicación**: vale para todas las rutas | No hay que repetirlo ruta a ruta | Mismo tema |
 | 3 | Ponerlo **antes de las rutas** | Express ejecuta los middlewares en el orden en que se escriben | Las cabeceras salen también cuando se responde con un error | Mismo tema, «Middlewares globales previos» |
 | 4 | Leer los orígenes de `CORS_ORIGIN` | El dato cambia según dónde se publique | Se cambia sin tocar el código | Variables de entorno, tema `3.15-multer.md` |
-| 5 | Sin la variable, permitir todos (`*`) | Aún no hay una web propia ni se usan cookies | Swagger y las pruebas funcionan; cuando haya web, se limita a su dirección | [cors en Express](https://expressjs.com/en/resources/middleware/cors.html) |
+| 5 | Sin la variable, permitir todos (`*`) | Aún no hay una web propia. La cookie del token (1.3.0) no viaja desde otro origen: es `SameSite=Strict` y no se activa `credentials` | Swagger y las pruebas funcionan; cuando haya web, se limita a su dirección | [cors en Express](https://expressjs.com/en/resources/middleware/cors.html) |
 
 ### Ventajas de este componente
 - Una línea de uso y una opción (`origin`) cubren lo que pide esta práctica.
@@ -45,7 +45,7 @@ app.use(express.json());
 | Con `app.use`, para toda la API | Todas las rutas son de la misma API |
 | Antes de las rutas | Las cabeceras salen también en las respuestas de error |
 | `CORS_ORIGIN` en el entorno | Se cambian las webs permitidas sin tocar el código |
-| Sin la variable, `*` | No hay todavía una web propia ni se usan cookies. Cuando haya una, se escribe su dirección |
+| Sin la variable, `*` | No hay todavía una web propia. Cuando haya una, se escribe su dirección; si además usara la cookie del token, habría que activar `credentials` |
 
 ## 4. Cómo se comprueba
 **Postman** (peticiones `DOC Y CORS` de la colección): el `OPTIONS` responde 204 con `Access-Control-Allow-Origin` y una respuesta de error también la trae.

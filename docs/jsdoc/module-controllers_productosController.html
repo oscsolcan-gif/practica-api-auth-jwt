@@ -41,6 +41,8 @@
             <div class="description"><p>Controlador de productos: misma estructura que el de servicios.
 Se parecen a propósito: cada recurso se entiende y se cambia por separado.
 Los datos llegan ya validados desde las rutas (express-validator y validateInputs).
+Quién puede llamar a cada función se decide también en las rutas (validarJWT y
+esAdminRole): aquí no se mira el token.
 Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
         
 
@@ -137,19 +139,105 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
 
     
-        <h3 class="subsection-title">Members</h3>
+
+    
+        <h3 class="subsection-title">Methods</h3>
 
         
             
-<h4 class="name" id=".createProduct"><span class="type-signature">(static, constant) </span>createProduct<span class="type-signature"></span></h4>
 
+    
+
+    
+    <h4 class="name" id=".createProduct"><span class="type-signature">(async, static) </span>createProduct<span class="signature">(req, resp)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
 
 
 
 <div class="description">
-    <p>POST /productos</p>
+    <p>POST /productos. Ruta protegida: pide un token válido.</p>
 </div>
 
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>req.body lleva nombre y descripcion, los dos obligatorios.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>resp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
 
 
 
@@ -185,7 +273,7 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line51">line 51</a>
+        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line56">line 56</a>
     </li></ul></dd>
     
 
@@ -201,17 +289,137 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>La respuesta enviada.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
         
             
-<h4 class="name" id=".deleteProductById"><span class="type-signature">(static, constant) </span>deleteProductById<span class="type-signature"></span></h4>
 
+    
+
+    
+    <h4 class="name" id=".deleteProductById"><span class="type-signature">(async, static) </span>deleteProductById<span class="signature">(req, resp)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
 
 
 
 <div class="description">
-    <p>DELETE /productos/:id. Devuelve el producto que se ha borrado.</p>
+    <p>DELETE /productos/:id. Devuelve el producto que se ha borrado. Solo rol admin.</p>
 </div>
 
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>resp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
 
 
 
@@ -247,7 +455,7 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line89">line 89</a>
+        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line102">line 102</a>
     </li></ul></dd>
     
 
@@ -263,10 +471,52 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>La respuesta enviada.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
         
             
-<h4 class="name" id=".getAllProducts"><span class="type-signature">(static, constant) </span>getAllProducts<span class="type-signature"></span></h4>
 
+    
+
+    
+    <h4 class="name" id=".getAllProducts"><span class="type-signature">(async, static) </span>getAllProducts<span class="signature">(req, resp)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
 
 
 
@@ -280,6 +530,84 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Petición de Express.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>resp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Respuesta de Express.</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
 <dl class="details">
 
     
@@ -309,7 +637,7 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line18">line 18</a>
+        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line15">line 15</a>
     </li></ul></dd>
     
 
@@ -325,10 +653,52 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>La respuesta enviada.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
         
             
-<h4 class="name" id=".getProductById"><span class="type-signature">(static, constant) </span>getProductById<span class="type-signature"></span></h4>
 
+    
+
+    
+    <h4 class="name" id=".getProductById"><span class="type-signature">(async, static) </span>getProductById<span class="signature">(req, resp)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
 
 
 
@@ -342,6 +712,84 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>req.params.id es el producto que se busca.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>resp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
 <dl class="details">
 
     
@@ -371,7 +819,7 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line33">line 33</a>
+        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line34">line 34</a>
     </li></ul></dd>
     
 
@@ -387,15 +835,57 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>La respuesta enviada.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
         
             
-<h4 class="name" id=".updateProductById"><span class="type-signature">(static, constant) </span>updateProductById<span class="type-signature"></span></h4>
 
+    
+
+    
+    <h4 class="name" id=".updateProductById"><span class="type-signature">(async, static) </span>updateProductById<span class="signature">(req, resp)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
 
 
 
 <div class="description">
-    <p>PUT /productos/:id. Solo cambia los campos que se envían.</p>
+    <p>PUT /productos/:id. Solo cambia los campos que se envían. Pide un token válido.</p>
 </div>
 
 
@@ -404,6 +894,84 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>req.params.id y, en req.body, nombre y/o descripcion.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>resp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
 <dl class="details">
 
     
@@ -433,7 +1001,7 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line70">line 70</a>
+        <a href="controllers_productosController.js.html">controllers/productosController.js</a>, <a href="controllers_productosController.js.html#line79">line 79</a>
     </li></ul></dd>
     
 
@@ -449,9 +1017,43 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 
 
 
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
         
+<div class="param-desc">
+    <p>La respuesta enviada.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
     
 
+
+
+
+
+        
     
 
     
@@ -467,13 +1069,13 @@ Las respuestas de error, que son iguales en los dos, están en utils.</p></div>
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 02 2026 16:59:08 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 22:16:42 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

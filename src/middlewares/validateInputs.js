@@ -14,6 +14,8 @@ import { validationResult } from "express-validator";
  * @param {Object} resp - Respuesta de Express.
  * @param {Function} next - Pasa al controlador.
  * @returns {Object|undefined} La respuesta 400 si hay errores.
+ * @method validateInputs
+ * @memberof module:middlewares/validateInputs
  */
 export const validateInputs = (req, resp, next) => {
   const errors = validationResult(req);

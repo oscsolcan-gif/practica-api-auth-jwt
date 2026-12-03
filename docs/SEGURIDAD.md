@@ -1,5 +1,14 @@
 # Seguridad de la API (versión 1.2.0)
 
+> **Versión 1.3.0 (03-12-2026):** esta revisión es de antes del inicio de sesión. Ahora hay usuarios con JWT y productos está protegido; servicios sigue abierto. Lo que queda sin cubrir está en el [README](../README.md#lo-que-todavía-no-hace). La revisión OWASP no se ha rehecho entera: abajo van solo las dos categorías que cambian.
+
+## Qué cambia en la 1.3.0
+
+| Categoría | Estado en la 1.3.0 | Evidencia |
+|---|---|---|
+| A01 Broken Access Control | Con reparos | `POST` y `PUT` de productos piden token y `DELETE` rol `admin` (`src/routes/productosRoutes.js`). Servicios sigue abierto |
+| A07 Authentication Failures | Con reparos | Contraseña cifrada con bcrypt, token de 2 horas y cookie `HttpOnly` (`src/controllers/authController.js`, `src/utils/jwt.js`). Sin límite de intentos, sin cierre de sesión y contraseña de 10 como máximo, que es lo que pide el enunciado |
+
 Revisión de solo lectura del código de `src/`, `vercel.json`, `package.json`, `.gitignore`, `.env.template`, `pruebas/` y el historial de Git, hecha el 02-12-2026. Solo se cita lo que se ha leído.
 
 ## Resumen

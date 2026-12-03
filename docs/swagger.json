@@ -1,14 +1,14 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "API de servicios y productos",
-    "version": "1.2.0",
-    "description": "API REST con Node.js, Express y PostgreSQL. No tiene inicio de sesión: es una práctica y no guarda datos personales. Los datos se validan con express-validator. La versión 1.2.0 solo existe en local y no se ha desplegado: la API publicada en https://practica-api-postgresql.vercel.app sigue en la 1.1.0, que no tiene precio ni categoria y contesta los 400 de validación con otro formato."
+    "title": "API de servicios, productos y usuarios",
+    "version": "1.3.0",
+    "description": "API REST con Node.js, Express y PostgreSQL. Los datos se validan con express-validator. La 1.3.0 añade usuarios con JWT (práctica 3.10): ver productos es público, crear y editar pide un token y borrar pide el rol admin. Para probar las rutas protegidas desde aquí: haz login, copia el token y pégalo en Authorize. Los servicios siguen sin inicio de sesión. La 1.3.0 no está desplegada: la API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios."
   },
   "servers": [
     {
       "url": "/api/v1",
-      "description": "El mismo servidor que sirve esta página. La 1.2.0 solo en local; la URL publicada sigue en la 1.1.0"
+      "description": "El mismo servidor que sirve esta página"
     }
   ],
   "tags": [
@@ -17,6 +17,10 @@
     },
     {
       "name": "Productos"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Registro, login, renovación del token y perfil. Cuelgan de /api/auth"
     }
   ],
   "paths": {
@@ -639,7 +643,7 @@
           "Productos"
         ],
         "operationId": "createProduct",
-        "summary": "Crear un producto",
+        "summary": "Crear un producto (pide token)",
         "requestBody": {
           "required": true,
           "content": {
@@ -726,6 +730,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Ya hay uno con ese nombre",
             "content": {
@@ -754,7 +772,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/productos/{id}": {
@@ -862,7 +888,7 @@
           "Productos"
         ],
         "operationId": "updateProductById",
-        "summary": "Editar un producto",
+        "summary": "Editar un producto (pide token)",
         "description": "Solo cambia los campos que se envían.",
         "parameters": [
           {
@@ -956,6 +982,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -998,14 +1038,22 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
           "Productos"
         ],
         "operationId": "deleteProductById",
-        "summary": "Eliminar un producto",
+        "summary": "Eliminar un producto (solo admin)",
         "description": "Devuelve lo que se ha borrado.",
         "parameters": [
           {
@@ -1070,6 +1118,34 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El token es bueno pero el rol no es admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No tienes permisos de administrador"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -1080,6 +1156,436 @@
                 "example": {
                   "ok": false,
                   "msg": "No existe el producto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/new": {
+      "servers": [
+        {
+          "url": "/api/auth"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "operationId": "createUser",
+        "summary": "Registrar un usuario",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 150
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 10
+                  }
+                }
+              },
+              "example": {
+                "name": "Persona de prueba",
+                "email": "persona@prueba.test",
+                "password": "clave123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrado; el token llega también en la cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "usuario registrado",
+                  "token": "cabecera.contenido.firma"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Un dato no vale (errors) o la operación no se puede hacer (msg)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                },
+                "examples": {
+                  "datoNoValido": {
+                    "summary": "Dato que no cumple las reglas",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "password": {
+                          "type": "field",
+                          "msg": "La contraseña debe tener entre 6 y 10 caracteres",
+                          "path": "password",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "emailRepetido": {
+                    "summary": "Ya existe un usuario con ese email",
+                    "value": {
+                      "ok": false,
+                      "msg": "Ya existe un usuario con ese email"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "servers": [
+        {
+          "url": "/api/auth"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "operationId": "loginUser",
+        "summary": "Entrar (login)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 150
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 10
+                  }
+                }
+              },
+              "example": {
+                "email": "persona@prueba.test",
+                "password": "clave123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dentro; el token llega también en la cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "login de usuario",
+                  "user": {
+                    "name": "Persona de prueba",
+                    "email": "persona@prueba.test",
+                    "uid": 1,
+                    "role": "user"
+                  },
+                  "token": "cabecera.contenido.firma"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Un dato no vale (errors) o la operación no se puede hacer (msg)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                },
+                "examples": {
+                  "datoNoValido": {
+                    "summary": "Dato que no cumple las reglas",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "password": {
+                          "type": "field",
+                          "msg": "La contraseña debe tener entre 6 y 10 caracteres",
+                          "path": "password",
+                          "location": "body"
+                        }
+                      }
+                    }
+                  },
+                  "sinUsuario": {
+                    "summary": "No hay usuario con ese email",
+                    "value": {
+                      "ok": false,
+                      "msg": "No hay usuario con ese email"
+                    }
+                  },
+                  "contrasena": {
+                    "summary": "La contraseña no es válida",
+                    "value": {
+                      "ok": false,
+                      "msg": "La contraseña no es válida"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/renew": {
+      "servers": [
+        {
+          "url": "/api/auth"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "operationId": "renewToken",
+        "summary": "Renovar el token (pide token)",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token nuevo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "renew del token",
+                  "user": {
+                    "uid": 1,
+                    "name": "Persona de prueba",
+                    "role": "user"
+                  },
+                  "token": "cabecera.contenido.firma"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "servers": [
+        {
+          "url": "/api/auth"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "operationId": "getUserProfile",
+        "summary": "Ver el perfil (solo admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos del administrador, sin contraseña",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "perfil de usuario",
+                  "user": {
+                    "uid": 1,
+                    "name": "Admin de prueba",
+                    "email": "admin@prueba.test",
+                    "role": "admin"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El token es bueno pero el rol no es admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No tienes permisos de administrador"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El usuario del token ya no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el usuario"
                 }
               }
             }
@@ -1346,6 +1852,19 @@
             }
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "token",
+        "description": "La pone el servidor al registrarse o hacer login"
       }
     }
   }

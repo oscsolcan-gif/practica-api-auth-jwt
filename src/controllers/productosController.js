@@ -2,6 +2,8 @@
  * Controlador de productos: misma estructura que el de servicios.
  * Se parecen a propósito: cada recurso se entiende y se cambia por separado.
  * Los datos llegan ya validados desde las rutas (express-validator y validateInputs).
+ * Quién puede llamar a cada función se decide también en las rutas (validarJWT y
+ * esAdminRole): aquí no se mira el token.
  * Las respuestas de error, que son iguales en los dos, están en utils.
  * @module controllers/productosController
  */
@@ -14,6 +16,10 @@ const RECURSO = "producto";
  * GET /productos. Una lista vacía también es una respuesta correcta (200).
  * @param {Object} req - Petición de Express.
  * @param {Object} resp - Respuesta de Express.
+ * @method getAllProducts
+ * @async
+ * @memberof module:controllers/productosController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const getAllProducts = async (req, resp) => {
   try {
@@ -29,6 +35,10 @@ export const getAllProducts = async (req, resp) => {
  * GET /productos/:id
  * @param {Object} req - req.params.id es el producto que se busca.
  * @param {Object} resp
+ * @method getProductById
+ * @async
+ * @memberof module:controllers/productosController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const getProductById = async (req, resp) => {
   try {
@@ -44,9 +54,13 @@ export const getProductById = async (req, resp) => {
 };
 
 /**
- * POST /productos
+ * POST /productos. Ruta protegida: pide un token válido.
  * @param {Object} req - req.body lleva nombre y descripcion, los dos obligatorios.
  * @param {Object} resp
+ * @method createProduct
+ * @async
+ * @memberof module:controllers/productosController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const createProduct = async (req, resp) => {
   try {
@@ -63,9 +77,13 @@ export const createProduct = async (req, resp) => {
 };
 
 /**
- * PUT /productos/:id. Solo cambia los campos que se envían.
+ * PUT /productos/:id. Solo cambia los campos que se envían. Pide un token válido.
  * @param {Object} req - req.params.id y, en req.body, nombre y/o descripcion.
  * @param {Object} resp
+ * @method updateProductById
+ * @async
+ * @memberof module:controllers/productosController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const updateProductById = async (req, resp) => {
   try {
@@ -82,9 +100,13 @@ export const updateProductById = async (req, resp) => {
 };
 
 /**
- * DELETE /productos/:id. Devuelve el producto que se ha borrado.
+ * DELETE /productos/:id. Devuelve el producto que se ha borrado. Solo rol admin.
  * @param {Object} req
  * @param {Object} resp
+ * @method deleteProductById
+ * @async
+ * @memberof module:controllers/productosController
+ * @returns {Promise<Object>} La respuesta enviada.
  */
 export const deleteProductById = async (req, resp) => {
   try {

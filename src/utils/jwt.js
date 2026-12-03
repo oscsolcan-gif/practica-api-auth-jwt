@@ -16,6 +16,9 @@ const DOS_HORAS = 2 * 60 * 60; // en segundos
  * @param {string} datos.name
  * @param {string} datos.role
  * @returns {string} El token: cabecera.contenido.firma
+ * @method generateJWT
+ * @memberof module:utils/jwt
+ * @throws Si falta JWT_SECRET_KEY.
  */
 export const generateJWT = ({ uid, name, role }) =>
   jwt.sign({ uid, name, role }, process.env.JWT_SECRET_KEY, { expiresIn: DOS_HORAS });
@@ -25,6 +28,8 @@ export const generateJWT = ({ uid, name, role }) =>
  * @param {string} token
  * @returns {Object} El contenido del token (uid, name, role, iat, exp).
  * @throws Si el token no es válido o ha caducado.
+ * @method verifyJWT
+ * @memberof module:utils/jwt
  */
 export const verifyJWT = (token) => jwt.verify(token, process.env.JWT_SECRET_KEY);
 
@@ -32,6 +37,8 @@ export const verifyJWT = (token) => jwt.verify(token, process.env.JWT_SECRET_KEY
  * Envía el token en una cookie llamada "token".
  * @param {Object} resp - Respuesta de Express.
  * @param {string} token
+ * @method setTokenCookie
+ * @memberof module:utils/jwt
  */
 export const setTokenCookie = (resp, token) => {
   resp.cookie("token", token, {

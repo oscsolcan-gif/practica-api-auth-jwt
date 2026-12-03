@@ -1,29 +1,79 @@
-# API REST de servicios y productos
+# API REST con usuarios y JWT
 
-API REST básica con **Node.js**, **Express** y **PostgreSQL** usando **pg**, para gestionar servicios y productos, con los datos validados con **express-validator**. Versión 1.2.0 ([cambios](CHANGELOG.md)).
+Práctica del tema 3.10 (JWT y protección de rutas): API con **Node.js**, **Express** y **PostgreSQL** (**pg**) con registro, login, token en cookie `HttpOnly` y rutas protegidas por token y por rol. Parte de la API de servicios y productos de las prácticas anteriores. Versión 1.3.0 ([cambios](CHANGELOG.md)).
 
-> **La URL publicada sigue en la 1.1.0.** La 1.2.0 está en la rama `ejercicio-express-validator` y no está en producción.
+> **Esta versión no está desplegada.** La API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios.
 
-Seguridad: [docs/SEGURIDAD.md](docs/SEGURIDAD.md), revisada con la lista [OWASP Top 10:2025](https://top10.owasp.org/2025/). Lo que aquí se cuenta de `precio`, `categoria` y el formato del error 400 todavía no está publicado.
+## La práctica 3.10, punto por punto
+| Punto | Qué pide | Dónde está |
+|---|---|---|
+| 1 | Rutas de autenticación con sus validaciones | `src/routes/authRoutes.js` |
+| 2 | Registro, login y renovación del token | `src/controllers/authController.js`, `src/utils/jwt.js` |
+| 3 | `validarJWT` y `esAdminRole` | `src/middlewares/` |
+| 4 | Modelo de usuario | `src/bbdd/tablas.sql`, `src/models/userModel.js` |
+| 5 | Rutas protegidas | `src/routes/productosRoutes.js` |
 
-| Qué | Dónde |
+## Usuarios y rutas protegidas
+| Verbo | Ruta | Quién entra | Respuestas |
+|---|---|---|---|
+| POST | `/api/auth/new` | cualquiera | 201 · 400 · 500 |
+| POST | `/api/auth` | cualquiera | 200 · 400 · 500 |
+| GET | `/api/auth/renew` | con token | 200 · 401 · 500 |
+| GET | `/api/auth/profile` | solo `admin` | 200 · 401 · 403 · 404 · 500 |
+| GET | `/api/v1/productos` y `/:id` | cualquiera | 200 · 400 · 404 · 500 |
+| POST | `/api/v1/productos` | con token | 201 · 400 · 401 · 409 · 500 |
+| PUT | `/api/v1/productos/:id` | con token | 200 · 400 · 401 · 404 · 409 · 500 |
+| DELETE | `/api/v1/productos/:id` | solo `admin` | 200 · 400 · 401 · 403 · 404 · 500 |
+
+- El token va en la cabecera `Authorization: Bearer <token>` o en la cookie `token` (si vienen las dos, manda la cabecera). Dura 2 horas.
+- **401** es «no sé quién eres» y **403** es «sé quién eres y no puedes».
+- Todos se registran como `user`. Para hacer a alguien administrador, en pgAdmin: `UPDATE users SET role = 'admin' WHERE email = '...';` y volver a hacer login.
+- El enunciado no nombra el `PUT`: se protege como el `POST`.
+- Las rutas de `servicios` siguen abiertas: la práctica pide un archivo de rutas protegidas y pone `productos` de ejemplo.
+- La práctica pone `/api/productos` como ejemplo; aquí las rutas de productos siguen en `/api/v1/productos`, donde ya estaban.
+
+### Registro y login: qué se envía y qué responde
+| Campo | En | Reglas |
+|---|---|---|
+| `name` | registro | texto, no vacío, hasta 100; se guarda sin espacios en los extremos |
+| `email` | registro y login | texto con forma de correo, hasta 150; único |
+| `password` | registro y login | texto de 6 a 10 caracteres; se guarda cifrada (bcrypt) y nunca se devuelve |
+
+Body de `POST /api/auth/new` (raw, JSON):
+```json
+{ "name": "Ana", "email": "ana@ejemplo.test", "password": "secreto1" }
+```
+Body de `POST /api/auth`:
+```json
+{ "email": "ana@ejemplo.test", "password": "secreto1" }
+```
+
+| Caso | Código y `msg` |
 |---|---|
-| API publicada (versión 1.1.0) | https://practica-api-postgresql.vercel.app |
-| Documentación Swagger publicada (la de la 1.1.0; la de la 1.2.0, en local) | [https://practica-api-postgresql.vercel.app/api-docs/](https://practica-api-postgresql.vercel.app/api-docs/) |
-| Documentación del código (JSDoc) | Ya generada en [docs/jsdoc](docs/jsdoc/index.html) (se abre descargándola); se rehace con `npm run docs` |
-| CORS: para qué sirve, configuración y prompts | [docs/CORS.md](docs/CORS.md) |
-| Cómo se trabajó con IA: plan, construcción y errores | [docs/PROCESO-CON-IA.md](docs/PROCESO-CON-IA.md) |
-| Base de datos | Supabase (PostgreSQL), Frankfurt |
-| Back | Vercel, Frankfurt ([por qué no Render](#por-qué-el-back-está-en-vercel-y-no-en-render)) |
+| Registro correcto | 201 · «usuario registrado», con `token` y la cookie |
+| Email ya registrado | 400 · «Ya existe un usuario con ese email» |
+| Login correcto | 200 · «login de usuario», con `user`, `token` y la cookie |
+| Email que no existe | 400 · «No hay usuario con ese email» |
+| Contraseña que no es | 400 · «La contraseña no es válida» |
+| Sin token · token que no vale | 401 · «No hay token en la petición» · «Token no válido» |
+| Rol `user` en una ruta de admin | 403 · «No tienes permisos de administrador» |
+
+| Documentación | Dónde |
+|---|---|
+| Swagger | `/api-docs/` con la API arrancada |
+| JSDoc | [docs/jsdoc](docs/jsdoc/index.html), se rehace con `npm run docs` |
+| Pruebas de usuarios y rutas protegidas | `API-AUTH.postman_collection.json` |
+| Pruebas de servicios y productos | `API-SERVICIOS-PRODUCTOS.postman_collection.json` |
+| Seguridad · CORS · proceso con IA | [docs/SEGURIDAD.md](docs/SEGURIDAD.md) · [docs/CORS.md](docs/CORS.md) · [docs/PROCESO-CON-IA.md](docs/PROCESO-CON-IA.md) |
 
 ## Cómo ponerla en marcha en local
-Hace falta Node 24 o superior y PostgreSQL.
+Hace falta Node 24, 25 o 26 (`engines` de `package.json`: `>=24 <27`) y PostgreSQL.
 
 1. Instalar las dependencias: `npm install`
 2. En pgAdmin, crear la base `api_node_pg` y ejecutar en ella `src/bbdd/tablas.sql`. Si la base ya existía de la 1.1.0, se vuelve a ejecutar: añade `precio` y `categoria` a `servicios` sin borrar filas.
-3. Copiar `.env.template` como `.env` y escribir la contraseña de PostgreSQL en `PGPASSWORD`. El `.env` no se sube a Git.
+3. Copiar `.env.template` como `.env` y escribir la contraseña de PostgreSQL en `PGPASSWORD` y una clave larga al azar en `JWT_SECRET_KEY` (se genera con `node -p "require('crypto').randomBytes(32).toString('hex')"`). El `.env` no se sube a Git.
 4. Comprobar la conexión: `node src/probar.js`
-5. Comprobar los modelos: `node src/probar-modelo.js` (crea una fila en cada tabla y la borra).
+5. Comprobar los modelos: `node src/probar-modelo.js` (crea una fila en `servicios` y otra en `productos` y las borra).
 6. Arrancar: `npm start` y abrir `http://localhost:3000`, que lleva a la documentación.
 
 ## Variables de entorno
@@ -34,10 +84,11 @@ Hace falta Node 24 o superior y PostgreSQL.
 | `PGSSL_CA` | certificado raíz de una base fuera del equipo | la API no arranca si la base no es local |
 | `PORT` | puerto del servidor | 3000 |
 | `CORS_ORIGIN` | webs que pueden leer la API desde un navegador, separadas por comas | todas |
-| `NODE_ENV` | detalle de los errores de Express | `production`: no enseña rutas internas |
+| `JWT_SECRET_KEY` | clave con la que se firman los tokens | no hay login: el registro guarda el usuario y contesta 500 |
+| `NODE_ENV` | con `production`, la cookie del token sale con `Secure` (solo HTTPS) y Express no enseña rutas internas | Express se comporta como en `production`, pero la cookie sale **sin** `Secure`: en local es lo que interesa; publicada tiene que valer `production` |
 
 ## Despliegue
-Lo publicado es la **1.1.0**; estos pasos son los que se siguieron. Antes de publicar la 1.2.0 hay que ejecutar `src/bbdd/tablas.sql` en Supabase: sin las columnas nuevas, crear o editar un servicio daría un error 500. Como `ejercicio-ia-vercel` es la rama de producción, subir cambios a ella los publica.
+Lo publicado es la **1.1.0**, desde el repositorio de la práctica anterior ([practica-api-postgresql](https://github.com/oscsolcan-gif/practica-api-postgresql)); los pasos de abajo son los que se siguieron allí, y las ramas que se citan son de ese repositorio, no de este. Para publicar esta versión haría falta además `JWT_SECRET_KEY`, `NODE_ENV=production` y ejecutar `src/bbdd/tablas.sql` en Supabase: sin las columnas nuevas ni la tabla `users`, daría errores 500. Como `ejercicio-ia-vercel` es la rama de producción de aquel repositorio, subir cambios a ella los publica.
 
 **Supabase (base de datos)**
 1. Proyecto en la región de Frankfurt, con la Data API apagada: aquí solo entra nuestra API.
@@ -48,7 +99,7 @@ Lo publicado es la **1.1.0**; estos pasos son los que se siguieron. Antes de pub
 6. Para probar desde el equipo: crear `.env.supabase` (Git lo ignora) con `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGSSL_CA=certs/supabase-ca.crt` y `PGPASSWORD=""`, y ejecutar `npm run probar:supabase`. Pide la contraseña sin mostrarla, no la guarda, y comprueba la conexión y las dos tablas.
 
 **Vercel (back)**
-1. Nuevo proyecto importando este repositorio con la rama `ejercicio-ia-vercel`, plan Hobby (gratuito).
+1. Nuevo proyecto importando `practica-api-postgresql` con la rama `ejercicio-ia-vercel`, plan Hobby (gratuito).
 2. Marcar esa rama como rama de producción (**Settings → Environments → Production**).
 3. Variables: `PGHOST`, `PGPORT=6543`, `PGUSER`, `PGDATABASE`, `PGPASSWORD` y `PGSSL_CA=certs/supabase-ca.crt`. La contraseña solo se escribe allí.
 4. `vercel.json` ya fija la región Frankfurt e incluye los ficheros que la API lee del disco.
@@ -60,7 +111,7 @@ Supabase pausa un proyecto gratuito con poca actividad durante 7 días: si la AP
 - **Qué pasó (01-12-2026):** lo intenté cinco veces con el plan gratuito (0 $/mes) y al crear el servicio salía el aviso **«Add Card»**, que pide registrar una tarjeta: «Render will perform a temporary authorization for $1 USD. You won't be charged».
 - **Por qué sale:** es un control de verificación que no sale a todas las cuentas. A la mía le ha salido y Render no indica el motivo.
 - **Decisión:** no poner una tarjeta de crédito y desplegar el back en **Vercel**, la otra alternativa que nos enseñaron, también gratuita. Lo he comentado en clase con el equipo docente.
-- **Qué se mantiene:** la base de datos en Supabase. La versión preparada para Render está en la rama `ejercicio-ia`.
+- **Qué se mantiene:** la base de datos en Supabase. La versión preparada para Render está en la rama `ejercicio-ia` de `practica-api-postgresql`.
 
 | Cambio para Vercel | Por qué |
 |---|---|
@@ -86,8 +137,8 @@ src/
   models/              ejecutan las consultas y devuelven los datos
   controllers/         llaman al modelo y eligen el código de respuesta
   routes/              verbo, camino y reglas de validación de cada operación
-  middlewares/         validateInputs.js: contesta 400 si alguna regla falla
-  utils/               respuestas de error que comparten los controladores
+  middlewares/         validateInputs (400), validarJWT (401) y esAdminRole (403)
+  utils/               respuestas de error comunes y jwt.js (token y cookie)
 pruebas/               probar-supabase.js y otra-web.js (CORS en el navegador)
 docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con capturas
 ```
@@ -96,7 +147,7 @@ docs/                  swagger.json, CORS y pruebas en pgAdmin y Postman, con ca
 Ruta → reglas de `express-validator` → `validateInputs` → controlador → modelo → consulta → PostgreSQL. La respuesta vuelve por el mismo camino. Si una regla falla, `validateInputs` contesta 400 y no se llega al controlador. Las dos rutas que traen la lista entera no tienen reglas.
 
 ## Rutas
-Todas empiezan por `/api/v1` (en local, `http://localhost:3000/api/v1`).
+Las de servicios y productos empiezan por `/api/v1` (en local, `http://localhost:3000/api/v1`).
 
 | Verbo | Ruta | Qué hace | Respuestas |
 |---|---|---|---|
@@ -107,9 +158,9 @@ Todas empiezan por `/api/v1` (en local, `http://localhost:3000/api/v1`).
 | DELETE | `/servicios/:id` | `deleteServiceById` | 200 · 400 · 404 · 500 |
 | GET | `/productos` | `getAllProducts` | 200 · 500 |
 | GET | `/productos/:id` | `getProductById` | 200 · 400 · 404 · 500 |
-| POST | `/productos` | `createProduct` | 201 · 400 · 409 · 500 |
-| PUT | `/productos/:id` | `updateProductById` | 200 · 400 · 404 · 409 · 500 |
-| DELETE | `/productos/:id` | `deleteProductById` | 200 · 400 · 404 · 500 |
+| POST | `/productos` | `createProduct` | 201 · 400 · 401 · 409 · 500 |
+| PUT | `/productos/:id` | `updateProductById` | 200 · 400 · 401 · 404 · 409 · 500 |
+| DELETE | `/productos/:id` | `deleteProductById` | 200 · 400 · 401 · 403 · 404 · 500 |
 
 Los modelos tienen además `getServicesByName` y `getProductsByName`, que se prueban con `probar-modelo.js`.
 
@@ -158,7 +209,8 @@ Ejemplo:
 
 ## Qué significa cada código
 - **200** todo correcto · **201** creado
-- **400** faltan datos o no son válidos ([formato](#el-error-400-de-validación)). Los 404, 409 y 500 llevan `ok` y `msg`
+- **401** falta el token o no vale · **403** el rol no permite esa operación
+- **400** faltan datos o no son válidos ([formato](#el-error-400-de-validación)). Los 401, 403, 404, 409 y 500 llevan `ok` y `msg`; en usuarios, el email repetido y los datos de acceso que no cuadran son 400 con `ok` y `msg`
 - **404** no existe ese id
 - **409** ya hay uno con ese nombre
 - **500** error del servidor (el detalle se ve en la terminal)
@@ -187,25 +239,20 @@ Ejemplo:
 | Contraseña en `.env` | No se sube a GitHub |
 
 ## Lo que todavía no hace
-- No tiene inicio de sesión: quien conozca la dirección puede leer, crear, editar y borrar. Es una decisión consciente: el ejercicio no pedía autenticación y los datos son de prueba, sin datos personales. CORS no lo evita, porque solo limita lo que lee un navegador y Postman o `curl` llaman igual (ver [docs/CORS.md](docs/CORS.md)).
+- Las rutas de `servicios` no piden token: quien conozca la dirección puede crear, editar y borrar servicios.
+- No limita los intentos de login, y la contraseña tiene como máximo 10 caracteres (lo pide el enunciado).
+- No hay cierre de sesión ni forma de anular un token. Además, `renew` copia el rol del token anterior sin mirar la base: a quien se le quite el rol (o se le borre) lo conserva mientras renueve antes de que caduque.
+- Sin `JWT_SECRET_KEY`, el registro guarda el usuario y contesta 500.
+- El email distingue mayúsculas y minúsculas.
 - `Diseño web` y `diseño web` cuentan como nombres distintos.
 - Una ruta que no existe contesta la página 404 de Express, no un JSON.
 - Las listas se devuelven enteras, sin paginar.
 - `getServicesByName` y `getProductsByName` no tienen ruta propia.
 
-### Cómo se corregiría en la próxima versión
-Con lo que explica el tema 3.10 (JWT), sin cambiar las rutas actuales de lectura:
-1. Crear la tabla `usuarios` y guardar la contraseña cifrada con `bcrypt`, nunca en claro.
-2. Añadir las rutas `POST /auth/new` (registro) y `POST /auth` (inicio de sesión), que devuelven un token firmado con `jsonwebtoken`.
-3. Guardar la clave de firma del token como variable de entorno (`JWT_SECRET`), como el resto de claves.
-4. Escribir el middleware `validarJWT`: sin token contesta **401**, con token no válido también, y con token válido pasa al controlador con `next()`.
-5. Ponerlo delante de `POST`, `PUT` y `DELETE`, y dejar `GET` público. Más adelante se podría separar por roles (el ejemplo `isAdmin` de clase).
-6. Añadir a `docs/swagger.json` el esquema de seguridad `bearerAuth` y a la colección de Postman los casos «sin token» (401) y «con token» (200).
-
 ## Pruebas con Postman
-Con la API arrancada en local, importar `API-SERVICIOS-PRODUCTOS.postman_collection.json` y pulsar **Run**. La colección crea sus propios datos y los borra al terminar. Cada regla de validación tiene su caso, que comprueba el campo que sale en `errors`, y hay pruebas de `precio` y `categoria`. Son pruebas de la 1.2.0 (70 peticiones y 293 comprobaciones, [pruebas](docs/PRUEBAS.md)): contra la API publicada (1.1.0) no pasan. Cuando se publique la 1.2.0, basta cambiar la variable `raiz` de la colección por `https://practica-api-postgresql.vercel.app` (sin barra final) y guardar.
+Con la API arrancada en local sobre una base de pruebas y con un administrador `admin@prueba.test` (contraseña de prueba en las variables de cada colección), importar las dos colecciones y pulsar **Run** en cada una, enteras y en orden. `API-AUTH` prueba usuarios y rutas protegidas; `API-SERVICIOS-PRODUCTOS` hace primero login como ese administrador y manda su token al crear, editar y borrar productos.
 
-Las capturas de las pruebas están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Comprobado el 03-12-2026 con Newman 6.2.3 sobre una base local de usar y tirar: `API-AUTH`, 58 peticiones y 117 pruebas; `API-SERVICIOS-PRODUCTOS`, 71 peticiones y 295 pruebas; sin fallos. El mismo día, en la aplicación Postman: 117 de 117 y 295 de 295. Detalle y capturas en [docs/PRUEBAS.md](docs/PRUEBAS.md), apartado 7.
 
 ## Nombres
 Verbo + recurso (en singular si es uno y en plural si son varios) y, si hace falta, `By` + el criterio. Se usa el mismo nombre en la consulta, en el modelo y en el controlador.
