@@ -29,11 +29,27 @@ CREATE TABLE IF NOT EXISTS productos (
   descripcion TEXT DEFAULT 'Sin descripción'
 );
 
+-- Usuarios (tema 3.10). password guarda el hash de bcrypt, nunca la contraseña.
+-- UNIQUE en email: no puede haber dos cuentas con el mismo correo.
+-- role empieza en 'user'. Un administrador solo se pone a mano, con SQL:
+--   UPDATE users SET role = 'admin' WHERE email = 'correo@ejemplo.com';
+-- y después hay que volver a entrar, porque el token lleva el rol de cuando se creó.
+-- CHECK: role solo puede ser 'user' o 'admin'.
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Seguridad por filas (RLS). Supabase puede publicar las tablas del esquema public
 -- por su propia API; con RLS activada y sin políticas, por esa vía no se lee ni se
 -- escribe. Nuestra API entra como dueña de las tablas y sigue funcionando.
 ALTER TABLE servicios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE productos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 
 -- Si una tabla ya existía sin UNIQUE, IF NOT EXISTS no la cambia. Se añade así:
 -- ALTER TABLE servicios ADD CONSTRAINT servicios_nombre_unico UNIQUE (nombre);

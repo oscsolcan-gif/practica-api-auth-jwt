@@ -1,0 +1,1414 @@
+{
+  "info": {
+    "name": "API-AUTH",
+    "description": "Usuario con JWT (tema 3.10, puntos 1 a 3). Se lanza entera y en orden. Necesita un admin: adminEmail con role 'admin' en la base de pruebas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 · Registro",
+      "item": [
+        {
+          "name": "alta correcta (aunque pida role admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const marca = Date.now();",
+                  "pm.collectionVariables.set(\"email\", \"auth\" + marca + \"@prueba.test\");",
+                  "pm.collectionVariables.set(\"email6\", \"seis\" + marca + \"@prueba.test\");",
+                  "pm.collectionVariables.set(\"email10\", \"diez\" + marca + \"@prueba.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"mensaje: usuario registrado\", () => pm.expect(pm.response.json().msg).to.eql(\"usuario registrado\"));",
+                  "pm.test(\"token de tres partes\", () => pm.expect(pm.response.json().token.split(\".\")).to.have.lengthOf(3));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);",
+                  "pm.test(\"cookie token HttpOnly y SameSite=Strict\", () => {",
+                  "const cookie = pm.response.headers.filter((h) => h.key.toLowerCase() === \"set-cookie\").map((h) => h.value).join(\" \");",
+                  "pm.expect(cookie).to.include(\"token=\");",
+                  "pm.expect(cookie).to.include(\"HttpOnly\");",
+                  "pm.expect(cookie).to.include(\"SameSite=Strict\");",
+                  "});",
+                  "pm.test(\"la respuesta no lleva contraseña ni hash\", () => {",
+                  "pm.expect(pm.response.text()).to.not.include(\"$2b$\");",
+                  "pm.expect(pm.response.text()).to.not.include('\"password\":\"');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": \"clave123\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con el mismo correo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensaje: Ya existe un usuario con ese email\", () => pm.expect(pm.response.json().msg).to.eql(\"Ya existe un usuario con ese email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta sin cuerpo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: name, email, password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"name\", \"email\", \"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta sin name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: name\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"name\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con el correo mal escrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: email\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"sin-arroba\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con name de 101 letras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: name\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"name\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"email\": \"{{email}}\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con correo de más de 150",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: email\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccc.test\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña de 5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"password\"));",
+                  "pm.test(\"no devuelve la contraseña enviada\", () => pm.expect(pm.response.text()).to.not.include(\"Zq9xw\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": \"Zq9xw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña de 11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"password\"));",
+                  "pm.test(\"no devuelve la contraseña enviada\", () => pm.expect(pm.response.text()).to.not.include(\"Zq9xwZq9xwZ\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": \"Zq9xwZq9xwZ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña numérica",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": 12345678\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña en lista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email}}\",\n  \"password\": [\n    \"clave123\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña de 6 (el mínimo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email6}}\",\n  \"password\": \"clave6\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alta con contraseña de 10 (el máximo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona de prueba\",\n  \"email\": \"{{email10}}\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "JSON mal escrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"sin rutas internas ni traza\", () => {",
+                  "pm.expect(pm.response.text()).to.not.include(\"node_modules\");",
+                  "pm.expect(pm.response.text()).to.not.include(\"SyntaxError:\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/new",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"a\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 · Login",
+      "item": [
+        {
+          "name": "login correcto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"mensaje: login de usuario\", () => pm.expect(pm.response.json().msg).to.eql(\"login de usuario\"));",
+                  "pm.test(\"user con name, email, uid y role user\", () => {",
+                  "const { user } = pm.response.json();",
+                  "pm.expect(user).to.have.all.keys(\"name\", \"email\", \"uid\", \"role\");",
+                  "pm.expect(user.email).to.eql(pm.collectionVariables.get(\"email\"));",
+                  "pm.expect(user.role).to.eql(\"user\");",
+                  "});",
+                  "pm.collectionVariables.set(\"uid\", pm.response.json().user.uid);",
+                  "pm.test(\"token de tres partes\", () => pm.expect(pm.response.json().token.split(\".\")).to.have.lengthOf(3));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);",
+                  "pm.test(\"cookie token HttpOnly y SameSite=Strict\", () => {",
+                  "const cookie = pm.response.headers.filter((h) => h.key.toLowerCase() === \"set-cookie\").map((h) => h.value).join(\" \");",
+                  "pm.expect(cookie).to.include(\"token=\");",
+                  "pm.expect(cookie).to.include(\"HttpOnly\");",
+                  "pm.expect(cookie).to.include(\"SameSite=Strict\");",
+                  "});",
+                  "pm.test(\"la respuesta no lleva contraseña ni hash\", () => {",
+                  "pm.expect(pm.response.text()).to.not.include(\"$2b$\");",
+                  "pm.expect(pm.response.text()).to.not.include('\"password\":\"');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "renew solo con la cookie del login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"es el mismo usuario\", () => pm.expect(pm.response.json().user.uid).to.eql(Number(pm.collectionVariables.get(\"uid\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "cabecera mala con cookie buena (manda la cabecera)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(pm.response.json().msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer no-es-un-token"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login con contraseña equivocada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensaje: La contraseña no es válida\", () => pm.expect(pm.response.json().msg).to.eql(\"La contraseña no es válida\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"otraclave\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login con correo que no está",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensaje: No hay usuario con ese email\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay usuario con ese email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nadie@prueba.test\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login con el correo mal escrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: email\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sin-arroba\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login con contraseña de 5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errores en: password\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"password\"));",
+                  "pm.test(\"no devuelve la contraseña enviada\", () => pm.expect(pm.response.text()).to.not.include(\"Zq9xw\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Zq9xw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 · Renew",
+      "item": [
+        {
+          "name": "renew sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "renew con Bearer vacío",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer "
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "renew con el token cambiado",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.collectionVariables.get(\"token\");",
+                  "const i = t.length - 10;",
+                  "pm.collectionVariables.set(\"tokenCambiado\", t.slice(0, i) + (t[i] === \"A\" ? \"B\" : \"A\") + t.slice(i + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(pm.response.json().msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCambiado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "renew solo con la cabecera Bearer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"mensaje: renew del token\", () => pm.expect(pm.response.json().msg).to.eql(\"renew del token\"));",
+                  "pm.test(\"user con uid, name y role\", () => pm.expect(pm.response.json().user).to.have.all.keys(\"uid\", \"name\", \"role\"));",
+                  "pm.test(\"llega un token\", () => pm.expect(pm.response.json().token.split(\".\")).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/renew",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "renew"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 · Profile (solo admin)",
+      "item": [
+        {
+          "name": "profile sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{raiz}}/api/auth/profile",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "profile con rol user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensaje: No tienes permisos de administrador\", () => pm.expect(pm.response.json().msg).to.eql(\"No tienes permisos de administrador\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/profile",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "login del admin de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"role admin (se pone por SQL en la base de pruebas)\", () => pm.expect(pm.response.json().user.role).to.eql(\"admin\"));",
+                  "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile del admin solo con la cookie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la respuesta no lleva contraseña ni hash\", () => {",
+                  "pm.expect(pm.response.text()).to.not.include(\"$2b$\");",
+                  "pm.expect(pm.response.text()).to.not.include('\"password\":\"');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{raiz}}/api/auth/profile",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile del admin con la cabecera Bearer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"es el admin\", () => pm.expect(pm.response.json().user.role).to.eql(\"admin\"));",
+                  "pm.test(\"la respuesta no lleva contraseña ni hash\", () => {",
+                  "pm.expect(pm.response.text()).to.not.include(\"$2b$\");",
+                  "pm.expect(pm.response.text()).to.not.include('\"password\":\"');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/profile",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "cabecera de user con cookie de admin (manda la cabecera)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{raiz}}/api/auth/profile",
+              "host": [
+                "{{raiz}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "raiz",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@prueba.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin123"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "email6",
+      "value": ""
+    },
+    {
+      "key": "email10",
+      "value": ""
+    },
+    {
+      "key": "uid",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenCambiado",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    }
+  ]
+}

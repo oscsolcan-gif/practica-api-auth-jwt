@@ -42,6 +42,23 @@ export const serviciosQueries = {
 };
 
 /**
+ * Consultas de la tabla users.
+ * Solo findUserByEmail trae la contraseña (el hash): la necesita el login.
+ * @type {Object<string, string>}
+ */
+export const usersQueries = {
+  findUserByEmail: `SELECT *
+                    FROM users
+                    WHERE email = $1`,
+  findUserById: `SELECT id, name, email, role
+                 FROM users
+                 WHERE id = $1`,
+  createNewUser: `INSERT INTO users (name, email, password, role)
+                  VALUES ($1, $2, $3, $4)
+                  RETURNING id, name, email, role`
+};
+
+/**
  * Consultas de la tabla productos.
  * @type {Object<string, string>}
  */

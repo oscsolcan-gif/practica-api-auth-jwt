@@ -9,6 +9,7 @@ import { validationResult } from "express-validator";
 /**
  * Si alguna regla ha fallado responde 400 y el controlador no se ejecuta.
  * errors.mapped() devuelve un objeto con el nombre de cada campo y su primer error.
+ * Cada error trae también el valor enviado (value): el de la contraseña se quita.
  * @param {Object} req - Petición de Express, con los fallos apuntados.
  * @param {Object} resp - Respuesta de Express.
  * @param {Function} next - Pasa al controlador.
@@ -18,7 +19,11 @@ export const validateInputs = (req, resp, next) => {
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
-    return resp.status(400).json({ ok: false, errors: errors.mapped() });
+    const errores = errors.mapped();
+    // La contraseña no se devuelve nunca, tampoco cuando está mal escrita
+    if (errores.password) delete errores.password.value;
+
+    return resp.status(400).json({ ok: false, errors: errores });
   }
 
   next();
