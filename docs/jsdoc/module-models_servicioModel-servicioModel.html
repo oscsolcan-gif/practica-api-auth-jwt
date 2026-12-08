@@ -482,7 +482,7 @@ como texto (&quot;12.50&quot;): así entrega pg las columnas NUMERIC.</p>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line77">line 77</a>
+        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line89">line 89</a>
     </li></ul></dd>
     
 
@@ -1264,6 +1264,211 @@ como texto (&quot;12.50&quot;): así entrega pg las columnas NUMERIC.</p>
 
 
         
+            
+
+    
+
+    
+    <h4 class="name" id=".updateServicePhotoById"><span class="type-signature">(static) </span>updateServicePhotoById<span class="signature">(id, fotoUrl, fotoId)</span><span class="type-signature"> &rarr; {Promise.&lt;(Object|null)>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Guarda dónde está la foto de un servicio. El archivo no se guarda en la base.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>id</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>fotoUrl</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>La dirección https que devuelve Cloudinary.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>fotoId</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>El public_id, necesario para poder borrarla.</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="models_servicioModel.js.html">models/servicioModel.js</a>, <a href="models_servicioModel.js.html#line79">line 79</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>El servicio cambiado, o null si no existe.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;(Object|null)></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
     
 
     
@@ -1279,13 +1484,13 @@ como texto (&quot;12.50&quot;): así entrega pg las columnas NUMERIC.</p>
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cloudinary.html">config/cloudinary</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_subirFoto.html">middlewares/subirFoto</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_imagenes.html">utils/imagenes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 22:16:42 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 00:19:21 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

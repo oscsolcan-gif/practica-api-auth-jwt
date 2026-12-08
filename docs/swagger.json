@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de servicios, productos y usuarios",
-    "version": "1.3.0",
-    "description": "API REST con Node.js, Express y PostgreSQL. Los datos se validan con express-validator. La 1.3.0 añade usuarios con JWT (práctica 3.10): ver productos es público, crear y editar pide un token y borrar pide el rol admin. Para probar las rutas protegidas desde aquí: haz login, copia el token y pégalo en Authorize. Los servicios siguen sin inicio de sesión. La 1.3.0 no está desplegada: la API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios."
+    "version": "1.4.0",
+    "description": "API REST con Node.js, Express y PostgreSQL. La 1.4.0 añade la subida de la foto de un servicio (Multer en memoria y Cloudinary) y protege las rutas de servicios: consultar es público, crear, editar y subir la foto pide un token y borrar pide el rol admin, igual que en productos. Para probar las rutas protegidas desde aquí: haz login, copia el token y pégalo en Authorize. La 1.4.0 no está desplegada: la API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0, sin usuarios ni fotos."
   },
   "servers": [
     {
@@ -62,7 +62,9 @@
                       "nombre": "Diseño web",
                       "descripcion": "Hacemos tu página web",
                       "precio": "12.50",
-                      "categoria": "Web"
+                      "categoria": "Web",
+                      "foto_url": null,
+                      "foto_id": null
                     }
                   ]
                 }
@@ -90,7 +92,7 @@
           "Servicios"
         ],
         "operationId": "createService",
-        "summary": "Crear un servicio",
+        "summary": "Crear un servicio (pide token)",
         "requestBody": {
           "required": true,
           "content": {
@@ -134,7 +136,9 @@
                     "nombre": "Diseño web",
                     "descripcion": "Hacemos tu página web",
                     "precio": "12.50",
-                    "categoria": "Web"
+                    "categoria": "Web",
+                    "foto_url": null,
+                    "foto_id": null
                   }
                 }
               }
@@ -196,6 +200,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Ya hay uno con ese nombre",
             "content": {
@@ -224,7 +242,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/servicios/{id}": {
@@ -266,7 +292,9 @@
                     "nombre": "Diseño web",
                     "descripcion": "Hacemos tu página web",
                     "precio": "12.50",
-                    "categoria": "Web"
+                    "categoria": "Web",
+                    "foto_url": null,
+                    "foto_id": null
                   }
                 }
               }
@@ -334,8 +362,8 @@
           "Servicios"
         ],
         "operationId": "updateServiceById",
-        "summary": "Editar un servicio",
-        "description": "Solo cambia los campos que se envían.",
+        "summary": "Editar un servicio (pide token)",
+        "description": "Solo cambia los campos que se envían. La foto no se cambia aquí, sino en /servicios/{id}/foto.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
@@ -384,7 +412,9 @@
                     "nombre": "Diseño web",
                     "descripcion": "Hacemos tu página web",
                     "precio": "12.50",
-                    "categoria": "Web"
+                    "categoria": "Web",
+                    "foto_url": null,
+                    "foto_id": null
                   }
                 }
               }
@@ -432,6 +462,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -474,15 +518,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
           "Servicios"
         ],
         "operationId": "deleteServiceById",
-        "summary": "Eliminar un servicio",
-        "description": "Devuelve lo que se ha borrado.",
+        "summary": "Eliminar un servicio (solo admin)",
+        "description": "Devuelve lo que se ha borrado. Si tenía foto, se pide a Cloudinary que la borre.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
@@ -515,7 +567,9 @@
                     "nombre": "Diseño web",
                     "descripcion": "Hacemos tu página web",
                     "precio": "12.50",
-                    "categoria": "Web"
+                    "categoria": "Web",
+                    "foto_url": null,
+                    "foto_id": null
                   }
                 }
               }
@@ -548,6 +602,34 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El token es bueno pero el rol no es admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No tienes permisos de administrador"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -572,6 +654,218 @@
                 "example": {
                   "ok": false,
                   "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/servicios/{id}/foto": {
+      "post": {
+        "tags": [
+          "Servicios"
+        ],
+        "operationId": "updateServicePhotoById",
+        "summary": "Subir la foto de un servicio (pide token)",
+        "description": "Un solo archivo, en el campo foto de un multipart/form-data y sin campos de texto: JPG, PNG o WEBP de hasta 4 MB (4 × 1024 × 1024 bytes). Se guarda en Cloudinary, reducida como mucho a 1200 px de lado, y en la base solo su dirección (foto_url) y su identificador (foto_id). Si el servicio ya tenía foto, se sustituye y se pide a Cloudinary que borre la anterior.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "foto"
+                ],
+                "properties": {
+                  "foto": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG, PNG o WEBP de hasta 4 MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Foto subida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "servicio": {
+                      "$ref": "#/components/schemas/Servicio"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "msg": "Foto subida",
+                  "servicio": {
+                    "id": 1,
+                    "nombre": "Diseño web",
+                    "descripcion": "Hacemos tu página web",
+                    "precio": "12.50",
+                    "categoria": "Web",
+                    "foto_url": "https://res.cloudinary.com/mi-nube/image/upload/v1/servicios/abc123.jpg",
+                    "foto_id": "servicios/abc123"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El id no es válido (errors) o el archivo no se puede aceptar (msg)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                },
+                "examples": {
+                  "idNoValido": {
+                    "summary": "El id es abc",
+                    "value": {
+                      "ok": false,
+                      "errors": {
+                        "id": {
+                          "type": "field",
+                          "value": "abc",
+                          "msg": "El id no es válido",
+                          "path": "id",
+                          "location": "params"
+                        }
+                      }
+                    }
+                  },
+                  "sinFoto": {
+                    "summary": "No llega archivo, o su tipo no es JPG, PNG ni WEBP",
+                    "value": {
+                      "ok": false,
+                      "msg": "Falta la foto: un JPG, PNG o WEBP"
+                    }
+                  },
+                  "envioNoValido": {
+                    "summary": "Otro nombre de campo, más de un archivo o un campo de texto",
+                    "value": {
+                      "ok": false,
+                      "msg": "Envía un solo archivo en el campo \"foto\""
+                    }
+                  },
+                  "contenidoNoValido": {
+                    "summary": "Cloudinary rechaza el contenido",
+                    "value": {
+                      "ok": false,
+                      "msg": "El archivo no es una imagen JPG, PNG o WEBP"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay ningún servicio con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No existe el servicio"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "La foto pesa más de 4 MB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "La foto no puede pesar más de 4 MB"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo del servidor; el detalle solo se ve en su registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "Error de servidor, ponerse en contacto con el administrador"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Falla Cloudinary (sin conexión, credenciales); el detalle solo se ve en el registro del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No se ha podido subir la foto, inténtalo más tarde"
                 }
               }
             }
@@ -1717,6 +2011,17 @@
             "type": "string",
             "maxLength": 50,
             "example": "Web"
+          },
+          "foto_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Dirección https de la foto en Cloudinary; null si no tiene"
+          },
+          "foto_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "public_id de Cloudinary, con el que la API la borra; null si no tiene"
           }
         }
       },

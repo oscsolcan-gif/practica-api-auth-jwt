@@ -35,9 +35,22 @@
  */
 import { servicioModel } from "../models/servicioModel.js";
 import { contestarNoExiste, contestarError } from "../utils/respuestas.js";
+import { subirImagen, borrarImagen } from "../utils/imagenes.js";
 
 // Se usa en los mensajes de error que comparten los dos controladores
 const RECURSO = "servicio";
+
+// Cloudinary contesta 400 cuando el contenido no es una imagen admitida. Cualquier otro
+// fallo (sin conexión, credenciales) es un 502: ha fallado el servicio externo.
+const contestarFalloSubida = (resp, error) => {
+  console.error("Cloudinary:", error.message); // el detalle, solo en la terminal
+
+  if (error.http_code === 400) {
+    return resp.status(400).json({ ok: false, msg: "El archivo no es una imagen JPG, PNG o WEBP" });
+  }
+
+  return resp.status(502).json({ ok: false, msg: "No se ha podido subir la foto, inténtalo más tarde" });
+};
 
 /**
  * GET /servicios. Una lista vacía también es una respuesta correcta (200).
@@ -113,6 +126,46 @@ export const updateServiceById = async (req, resp) => {
 };
 
 /**
+ * POST /servicios/:id/foto. Sube la foto a Cloudinary y guarda en la base su dirección.
+ * El orden importa: primero se comprueba todo y solo al final se sube. Si falla el
+ * guardado, la imagen recién subida se borra para que no quede suelta.
+ * @param {Object} req - req.params.id es el servicio y req.file, la foto que deja Multer.
+ * @param {Object} resp
+ */
+export const updateServicePhotoById = async (req, resp) => {
+  // Sin req.file: no se ha enviado, o subirFoto lo ha descartado por su tipo
+  if (!req.file) return resp.status(400).json({ ok: false, msg: "Falta la foto: un JPG, PNG o WEBP" });
+
+  let imagen;
+  try {
+    const { id } = req.params;
+
+    const anterior = await servicioModel.getServiceById(id);
+    if (!anterior) return contestarNoExiste(resp, RECURSO);
+
+    try {
+      imagen = await subirImagen(req.file.buffer);
+    } catch (error) {
+      return contestarFalloSubida(resp, error);
+    }
+
+    const servicio = await servicioModel.updateServicePhotoById(id, imagen.secure_url, imagen.public_id);
+    // Se ha podido borrar el servicio mientras se subía la foto
+    if (!servicio) {
+      await borrarImagen(imagen.public_id);
+      return contestarNoExiste(resp, RECURSO);
+    }
+
+    await borrarImagen(anterior.foto_id); // la foto que se ha sustituido, si la había
+
+    return resp.status(201).json({ ok: true, msg: "Foto subida", servicio });
+  } catch (error) {
+    await borrarImagen(imagen?.public_id);
+    return contestarError(resp, error, RECURSO);
+  }
+};
+
+/**
  * DELETE /servicios/:id. Devuelve el servicio que se ha borrado.
  * @param {Object} req
  * @param {Object} resp
@@ -123,6 +176,8 @@ export const deleteServiceById = async (req, resp) => {
 
     const servicio = await servicioModel.deleteServiceById(id);
     if (!servicio) return contestarNoExiste(resp, RECURSO);
+
+    await borrarImagen(servicio.foto_id); // su foto en Cloudinary, si tenía
 
     return resp.status(200).json({ ok: true, msg: "Servicio borrado", servicio });
   } catch (error) {
@@ -139,13 +194,13 @@ export const deleteServiceById = async (req, resp) => {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cloudinary.html">config/cloudinary</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_subirFoto.html">middlewares/subirFoto</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_imagenes.html">utils/imagenes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 22:16:42 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 00:19:21 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

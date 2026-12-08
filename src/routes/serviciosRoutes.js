@@ -12,6 +12,7 @@
  * | GET | /servicios/:id | getServiceById |
  * | POST | /servicios | createService |
  * | PUT | /servicios/:id | updateServiceById |
+ * | POST | /servicios/:id/foto | updateServicePhotoById |
  * | DELETE | /servicios/:id | deleteServiceById |
  *
  * @module routes/serviciosRoutes
@@ -23,9 +24,13 @@ import {
   getServiceById,
   createService,
   updateServiceById,
+  updateServicePhotoById,
   deleteServiceById
 } from "../controllers/serviciosController.js";
 import { validateInputs } from "../middlewares/validateInputs.js";
+import { subirFoto } from "../middlewares/subirFoto.js";
+import { validarJWT } from "../middlewares/validarJWT.js";
+import { esAdminRole } from "../middlewares/esAdminRole.js";
 
 const router = express.Router();
 
@@ -89,19 +94,24 @@ const reglaHayDatos = body()
   .custom((cuerpo) => CAMPOS.some((campo) => cuerpo?.[campo] !== undefined))
   .withMessage("No hay nada que cambiar: envía nombre, descripcion, precio o categoria");
 
+// Rutas públicas (sin token): consultar
 router.get("/servicios", getAllServices);
 router.get("/servicios/:id", [reglaId, validateInputs], getServiceById);
+// Rutas protegidas: cualquier usuario con sesión (tema 3.10), igual que en productos
 router.post(
   "/servicios",
-  [reglaNombre(), reglaDescripcion(), reglaPrecio, reglaCategoria, validateInputs],
+  [validarJWT, reglaNombre(), reglaDescripcion(), reglaPrecio, reglaCategoria, validateInputs],
   createService
 );
 // PUT es el verbo de editar. Solo cambia los campos que se envían.
 router.put(
   "/servicios/:id",
-  [reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), reglaPrecio, reglaCategoria, validateInputs],
+  [validarJWT, reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), reglaPrecio, reglaCategoria, validateInputs],
   updateServiceById
 );
-router.delete("/servicios/:id", [reglaId, validateInputs], deleteServiceById);
+// Subir la foto pide token. El orden importa: sin token o con un id malo, Multer ni lee el archivo
+router.post("/servicios/:id/foto", [validarJWT, reglaId, validateInputs, subirFoto], updateServicePhotoById);
+// Ruta protegida por rol: solo admin
+router.delete("/servicios/:id", [validarJWT, esAdminRole, reglaId, validateInputs], deleteServiceById);
 
 export default router;

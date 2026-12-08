@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "API-SERVICIOS-PRODUCTOS",
-    "description": "Pruebas de la API de servicios y productos, versión 1.3.0: 71 peticiones y 295 comprobaciones.\n\n**Cómo se lanza:** en la variable `raiz` de la colección, la dirección de la API sin barra final (`http://localhost:3000`), guardar y pulsar **Run**, en el orden en que están. La API publicada sigue en la 1.1.0: contra ella estas pruebas no pasan.\n\n**Qué cubre:** por cada recurso, crear, leer, editar y eliminar, con sus errores (400, 404 y 409). Cada regla de las rutas tiene su caso, que comprueba el campo que sale en `errors` y su mensaje; editar sin datos sale en `errors[\"\"]`. También `precio` y `categoria` en servicios. Al final, la documentación Swagger, CORS y un JSON mal escrito.\n\nLa colección crea sus propios datos y los elimina al terminar. Si un caso que no debe crear nada creara una fila, la borra en el acto.",
+    "description": "Pruebas de la API de servicios y productos, versión 1.4.0: 89 peticiones y 351 comprobaciones.\n\n**Cómo se lanza:** en la variable `raiz` de la colección, la dirección de la API sin barra final (`http://localhost:3000`), guardar y pulsar **Run**, en el orden en que están. Empieza entrando como el administrador de prueba (`adminEmail`), porque crear y editar piden token y eliminar pide rol admin. La carpeta de la foto necesita además `CLOUDINARY_URL` en el `.env` de la API y, en Postman, la raíz del repositorio como carpeta de trabajo. La API publicada sigue en la 1.1.0: contra ella estas pruebas no pasan.\n\n**Qué cubre:** por cada recurso, crear, leer, editar y eliminar, con sus errores (400, 404 y 409). Cada regla de las rutas tiene su caso, que comprueba el campo que sale en `errors` y su mensaje; editar sin datos sale en `errors[\"\"]`. También `precio` y `categoria` en servicios, y una carpeta con cada salida de la subida de la foto (los 401 y 403 de las rutas están en API-AUTH). Al final, la documentación Swagger, CORS y un JSON mal escrito.\n\nLa colección crea sus propios datos y los elimina al terminar. Si un caso que no debe crear nada creara una fila, la borra en el acto.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -59,6 +59,18 @@
     },
     {
       "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "idServicioFoto",
+      "value": ""
+    },
+    {
+      "key": "nombreServicioFoto",
+      "value": ""
+    },
+    {
+      "key": "fotoId",
       "value": ""
     }
   ],
@@ -154,6 +166,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -204,6 +220,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -228,7 +248,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));"
@@ -243,6 +263,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -451,6 +475,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -491,7 +519,12 @@
       "request": {
         "method": "DELETE",
         "url": "{{base}}/servicios/abc",
-        "header": []
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ]
       }
     },
     {
@@ -526,7 +559,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -550,6 +583,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -574,7 +611,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -601,6 +638,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -625,7 +666,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -645,6 +686,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -665,7 +710,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -685,6 +730,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -705,7 +754,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -725,6 +774,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -754,7 +807,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -781,6 +834,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -815,7 +872,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -842,6 +899,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -866,7 +927,7 @@
               "const r = pm.response.json();",
               "// Red de seguridad: este caso no debe crear nada. Si la API creara la fila, se borra en el acto",
               "if (r.servicio) {",
-              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\" }, () => {});",
+              "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
               "}",
               "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
               "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
@@ -892,6 +953,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -939,6 +1004,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -981,6 +1050,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1019,6 +1092,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1059,6 +1136,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1088,7 +1169,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\"),",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"12.50\",",
-              "  categoria: \"Web\"",
+              "  categoria: \"Web\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"Cambia solo la descripción; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1102,6 +1185,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1131,7 +1218,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"12.50\",",
-              "  categoria: \"Web\"",
+              "  categoria: \"Web\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"Cambia solo el nombre, sin los espacios de los extremos\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1145,6 +1234,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1174,7 +1267,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"7.50\",",
-              "  categoria: \"Marketing\"",
+              "  categoria: \"Marketing\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"El texto \\\"7.5\\\" queda 7.50 y la categoria sin espacios; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1188,6 +1283,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1217,7 +1316,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"0.00\",",
-              "  categoria: \"Marketing\"",
+              "  categoria: \"Marketing\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"\\\"1e-100000\\\" queda 0.00; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1231,6 +1332,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1260,7 +1365,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"13.00\",",
-              "  categoria: \"Marketing\"",
+              "  categoria: \"Marketing\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"12.999 se redondea a 13.00; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1274,6 +1381,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1303,7 +1414,9 @@
               "  nombre: pm.collectionVariables.get(\"nombreServicio\") + \" editado\",",
               "  descripcion: \"Descripción nueva\",",
               "  precio: \"0.00\",",
-              "  categoria: \"Marketing\"",
+              "  categoria: \"Marketing\",",
+              "  foto_url: null,",
+              "  foto_id: null",
               "};",
               "pm.test(\"El precio 0 se guarda; el resto sigue igual\", () => pm.expect(r.servicio).to.eql(esperado));"
             ]
@@ -1317,6 +1430,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1352,6 +1469,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {
@@ -1384,7 +1505,12 @@
       "request": {
         "method": "DELETE",
         "url": "{{base}}/servicios/{{idServicio}}",
-        "header": []
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ]
       }
     },
     {
@@ -1405,7 +1531,12 @@
       "request": {
         "method": "DELETE",
         "url": "{{base}}/servicios/{{idServicio}}",
-        "header": []
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ]
       }
     },
     {
@@ -1427,8 +1558,651 @@
       "request": {
         "method": "DELETE",
         "url": "{{base}}/servicios/{{idServicioExtra}}",
-        "header": []
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ]
       }
+    },
+    {
+      "name": "SERVICIOS: subida de la foto",
+      "description": "POST /servicios/:id/foto, un caso por salida. Sube imágenes de verdad a Cloudinary (hace falta CLOUDINARY_URL en el .env de la API) y al final borra el servicio, que borra su foto.\n\nLos archivos están en `pruebas/archivos/`: en Postman, la carpeta de trabajo (Settings > General > Working directory) tiene que ser la raíz del repositorio; con newman, `--working-dir`.\n\nFuera de la colección quedan el 502 (Cloudinary no responde) y el 500 (falla el guardado): no se pueden provocar desde Postman.",
+      "item": [
+        {
+          "name": "SERVICIOS: crear el servicio de las fotos",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"nombreServicioFoto\", \"Prueba foto \" + Date.now());",
+                  "pm.collectionVariables.set(\"idServicioFoto\", \"0\");",
+                  "pm.collectionVariables.set(\"fotoId\", \"\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.servicio) {",
+                  "  pm.collectionVariables.set(\"idServicioFoto\", r.servicio.id);",
+                  "}",
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Nace sin foto: foto_url y foto_id a null\", () => pm.expect([r.servicio.foto_url, r.servicio.foto_id]).to.eql([null, null]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"{{nombreServicioFoto}}\", \"descripcion\": \"Con foto\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir la foto sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(r.msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "SERVICIOS: subir la foto con un token que no vale (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(r.msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer no-es-un-token"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "SERVICIOS: subir la foto con id mal formado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"id: no es válido\", () => pm.expect(r.errors[\"id\"].msg).to.eql(\"El id no es válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/abc/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir sin archivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Falta la foto: un JPG, PNG o WEBP\", () => pm.expect(r.msg).to.eql(\"Falta la foto: un JPG, PNG o WEBP\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "SERVICIOS: subir un .txt (tipo no admitido)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Falta la foto: un JPG, PNG o WEBP\", () => pm.expect(r.msg).to.eql(\"Falta la foto: un JPG, PNG o WEBP\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/no-es-foto.txt"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir más de 4 MB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 413\", () => pm.response.to.have.status(413));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: La foto no puede pesar más de 4 MB\", () => pm.expect(r.msg).to.eql(\"La foto no puede pesar más de 4 MB\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/mas-de-4mb.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir dos archivos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Envía un solo archivo en el campo \\\"foto\\\"\", () => pm.expect(r.msg).to.eql(\"Envía un solo archivo en el campo \\\"foto\\\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir con la clave mal escrita",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Envía un solo archivo en el campo \\\"foto\\\"\", () => pm.expect(r.msg).to.eql(\"Envía un solo archivo en el campo \\\"foto\\\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fotos",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir con un campo de texto de más",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: Envía un solo archivo en el campo \\\"foto\\\"\", () => pm.expect(r.msg).to.eql(\"Envía un solo archivo en el campo \\\"foto\\\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                },
+                {
+                  "key": "titulo",
+                  "type": "text",
+                  "value": "de más"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir a un servicio que no existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: No existe el servicio\", () => pm.expect(r.msg).to.eql(\"No existe el servicio\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/2147483647/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: subir un texto con nombre .jpg (lo rechaza Cloudinary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ok es false\", () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test(\"mensaje: El archivo no es una imagen JPG, PNG o WEBP\", () => pm.expect(r.msg).to.eql(\"El archivo no es una imagen JPG, PNG o WEBP\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/texto-con-nombre.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: los rechazados no han guardado ninguna foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la base: sigue sin foto\", () => pm.expect([r.servicio.foto_url, r.servicio.foto_id]).to.eql([null, null]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/servicios/{{idServicioFoto}}",
+            "header": []
+          }
+        },
+        {
+          "name": "SERVICIOS: subir la foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"mensaje: Foto subida\", () => pm.expect(r.msg).to.eql(\"Foto subida\"));",
+                  "pm.test(\"Es el mismo servicio\", () => pm.expect(r.servicio.id).to.eql(Number(pm.collectionVariables.get(\"idServicioFoto\"))));",
+                  "pm.test(\"foto_url es una dirección https\", () => pm.expect(r.servicio.foto_url).to.match(/^https:\\/\\//));",
+                  "pm.test(\"foto_id viene relleno\", () => pm.expect(r.servicio.foto_id).to.be.a(\"string\").and.not.eql(\"\"));",
+                  "pm.collectionVariables.set(\"fotoId\", r.servicio.foto_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: traer el servicio con su foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la base: guarda el foto_id\", () => pm.expect(r.servicio.foto_id).to.eql(pm.collectionVariables.get(\"fotoId\")));",
+                  "pm.test(\"la base: guarda la dirección https\", () => pm.expect(r.servicio.foto_url).to.match(/^https:\\/\\//));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/servicios/{{idServicioFoto}}",
+            "header": []
+          }
+        },
+        {
+          "name": "SERVICIOS: sustituir la foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"ok es true\", () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"mensaje: Foto subida\", () => pm.expect(r.msg).to.eql(\"Foto subida\"));",
+                  "pm.test(\"Es el mismo servicio\", () => pm.expect(r.servicio.id).to.eql(Number(pm.collectionVariables.get(\"idServicioFoto\"))));",
+                  "pm.test(\"foto_url es una dirección https\", () => pm.expect(r.servicio.foto_url).to.match(/^https:\\/\\//));",
+                  "pm.test(\"foto_id viene relleno\", () => pm.expect(r.servicio.foto_id).to.be.a(\"string\").and.not.eql(\"\"));",
+                  "pm.test(\"Es otra imagen: cambia foto_id\", () => pm.expect(r.servicio.foto_id).to.not.eql(pm.collectionVariables.get(\"fotoId\")));",
+                  "pm.collectionVariables.set(\"fotoId\", r.servicio.foto_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/servicios/{{idServicioFoto}}/foto",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "pruebas/archivos/foto-prueba.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SERVICIOS: eliminar el servicio y su foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve el servicio borrado con su última foto\", () => pm.expect(r.servicio.foto_id).to.eql(pm.collectionVariables.get(\"fotoId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/servicios/{{idServicioFoto}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "SERVICIOS: el servicio de las fotos ya no está",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/servicios/{{idServicioFoto}}",
+            "header": []
+          }
+        }
+      ]
     },
     {
       "name": "PRODUCTOS: traer todos los productos",
@@ -2742,6 +3516,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
           }
         ],
         "body": {

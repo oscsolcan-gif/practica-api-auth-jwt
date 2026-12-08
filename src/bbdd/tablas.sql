@@ -13,7 +13,10 @@ CREATE TABLE IF NOT EXISTS servicios (
   nombre VARCHAR(150) NOT NULL UNIQUE,
   descripcion TEXT DEFAULT 'Sin descripción',
   precio NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (precio >= 0),
-  categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría'
+  categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría',
+  -- La foto (tema 3.15) está en Cloudinary: aquí solo su dirección y su identificador
+  foto_url TEXT,
+  foto_id TEXT
 );
 
 -- Si servicios ya existía sin precio ni categoría, IF NOT EXISTS no la cambia.
@@ -21,7 +24,9 @@ CREATE TABLE IF NOT EXISTS servicios (
 -- Se puede repetir sin error.
 ALTER TABLE servicios
   ADD COLUMN IF NOT EXISTS precio NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (precio >= 0),
-  ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría';
+  ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) NOT NULL DEFAULT 'Sin categoría',
+  ADD COLUMN IF NOT EXISTS foto_url TEXT,
+  ADD COLUMN IF NOT EXISTS foto_id TEXT;
 
 CREATE TABLE IF NOT EXISTS productos (
   id SERIAL PRIMARY KEY,

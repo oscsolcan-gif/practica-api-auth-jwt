@@ -70,6 +70,18 @@ export const servicioModel = {
   },
 
   /**
+   * Guarda dónde está la foto de un servicio. El archivo no se guarda en la base.
+   * @param {string} id
+   * @param {string} fotoUrl - La dirección https que devuelve Cloudinary.
+   * @param {string} fotoId - El public_id, necesario para poder borrarla.
+   * @returns {Promise<Object|null>} El servicio cambiado, o null si no existe.
+   */
+  async updateServicePhotoById(id, fotoUrl, fotoId) {
+    const { rows } = await pool.query(serviciosQueries.updateServicePhotoById, [fotoUrl, fotoId, id]);
+    return rows[0] || null;
+  },
+
+  /**
    * Borra un servicio.
    * @param {string} id
    * @returns {Promise<Object|null>} El servicio borrado, o null si no existía.

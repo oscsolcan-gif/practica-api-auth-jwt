@@ -40,6 +40,7 @@
  * | GET | /servicios/:id | getServiceById |
  * | POST | /servicios | createService |
  * | PUT | /servicios/:id | updateServiceById |
+ * | POST | /servicios/:id/foto | updateServicePhotoById |
  * | DELETE | /servicios/:id | deleteServiceById |
  *
  * @module routes/serviciosRoutes
@@ -51,9 +52,13 @@ import {
   getServiceById,
   createService,
   updateServiceById,
+  updateServicePhotoById,
   deleteServiceById
 } from "../controllers/serviciosController.js";
 import { validateInputs } from "../middlewares/validateInputs.js";
+import { subirFoto } from "../middlewares/subirFoto.js";
+import { validarJWT } from "../middlewares/validarJWT.js";
+import { esAdminRole } from "../middlewares/esAdminRole.js";
 
 const router = express.Router();
 
@@ -117,20 +122,25 @@ const reglaHayDatos = body()
   .custom((cuerpo) => CAMPOS.some((campo) => cuerpo?.[campo] !== undefined))
   .withMessage("No hay nada que cambiar: envía nombre, descripcion, precio o categoria");
 
+// Rutas públicas (sin token): consultar
 router.get("/servicios", getAllServices);
 router.get("/servicios/:id", [reglaId, validateInputs], getServiceById);
+// Rutas protegidas: cualquier usuario con sesión (tema 3.10), igual que en productos
 router.post(
   "/servicios",
-  [reglaNombre(), reglaDescripcion(), reglaPrecio, reglaCategoria, validateInputs],
+  [validarJWT, reglaNombre(), reglaDescripcion(), reglaPrecio, reglaCategoria, validateInputs],
   createService
 );
 // PUT es el verbo de editar. Solo cambia los campos que se envían.
 router.put(
   "/servicios/:id",
-  [reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), reglaPrecio, reglaCategoria, validateInputs],
+  [validarJWT, reglaId, reglaHayDatos, reglaNombre().optional(), reglaDescripcion().optional(), reglaPrecio, reglaCategoria, validateInputs],
   updateServiceById
 );
-router.delete("/servicios/:id", [reglaId, validateInputs], deleteServiceById);
+// Subir la foto pide token. El orden importa: sin token o con un id malo, Multer ni lee el archivo
+router.post("/servicios/:id/foto", [validarJWT, reglaId, validateInputs, subirFoto], updateServicePhotoById);
+// Ruta protegida por rol: solo admin
+router.delete("/servicios/:id", [validarJWT, esAdminRole, reglaId, validateInputs], deleteServiceById);
 
 export default router;
 </code></pre>
@@ -143,13 +153,13 @@ export default router;
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a></li><li><a href="module-bbdd_consultas.html">bbdd/consultas</a></li><li><a href="module-config_cloudinary.html">config/cloudinary</a></li><li><a href="module-config_cors.html">config/cors</a></li><li><a href="module-config_db.html">config/db</a></li><li><a href="module-config_swagger.html">config/swagger</a></li><li><a href="module-controllers_authController.html">controllers/authController</a></li><li><a href="module-controllers_productosController.html">controllers/productosController</a></li><li><a href="module-controllers_serviciosController.html">controllers/serviciosController</a></li><li><a href="module-middlewares_esAdminRole.html">middlewares/esAdminRole</a></li><li><a href="module-middlewares_subirFoto.html">middlewares/subirFoto</a></li><li><a href="module-middlewares_validarJWT.html">middlewares/validarJWT</a></li><li><a href="module-middlewares_validateInputs.html">middlewares/validateInputs</a></li><li><a href="module-models_productoModel.html">models/productoModel</a></li><li><a href="module-models_servicioModel.html">models/servicioModel</a></li><li><a href="module-models_userModel.html">models/userModel</a></li><li><a href="module-probar.html">probar</a></li><li><a href="module-probar-modelo.html">probar-modelo</a></li><li><a href="module-routes_authRoutes.html">routes/authRoutes</a></li><li><a href="module-routes_productosRoutes.html">routes/productosRoutes</a></li><li><a href="module-routes_serviciosRoutes.html">routes/serviciosRoutes</a></li><li><a href="module-utils_imagenes.html">utils/imagenes</a></li><li><a href="module-utils_jwt.html">utils/jwt</a></li><li><a href="module-utils_respuestas.html">utils/respuestas</a></li></ul><h3>Namespaces</h3><ul><li><a href="module-models_productoModel-productoModel.html">productoModel</a></li><li><a href="module-models_servicioModel-servicioModel.html">servicioModel</a></li><li><a href="module-models_userModel-userModel.html">userModel</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 22:16:42 GMT+0100 (hora estándar de Europa central)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 00:19:21 GMT+0100 (hora estándar de Europa central)
 </footer>
 
 <script> prettyPrint(); </script>

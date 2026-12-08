@@ -1,4 +1,4 @@
-# CORS: qué es, qué había, cómo queda y cómo se pidió
+# CORS: qué es, qué había y cómo queda
 
 ## 1. Para qué sirve
 
@@ -6,7 +6,7 @@
 
 **Con más precisión.** Un **origen** es protocolo, dominio y puerto: `http://localhost:5500` y `http://localhost:3000` son distintos porque cambia el puerto. El navegador aplica la [política del mismo origen](https://developer.mozilla.org/es/docs/Web/Security/Same-origin_policy) y CORS son las cabeceras con las que el servidor autoriza a otro. Antes de un `DELETE`, un `PUT` o un Body en JSON, pregunta primero con una petición `OPTIONS` (*preflight*).
 
-**Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación: desde la 1.3.0 la hay en productos y en usuarios (token JWT), no en servicios.
+**Lo que no hace:** no es un candado. Postman, `curl` u otro servidor no son navegadores y reciben la respuesta igual. Para decidir quién entra hace falta autenticación (token JWT): desde la 1.4.0, crear, editar, borrar y subir una foto la piden; consultar servicios y productos es público.
 
 ### Por qué lo he puesto así
 | Nº | Lo que he hecho | Por qué | Qué gano | Dónde lo he visto |
@@ -67,14 +67,5 @@ app.use(express.json());
 
 **Comprobado en la API publicada el 01-12-2026:** un `OPTIONS` a `https://practica-api-postgresql.vercel.app/api/v1/servicios/1` desde otro origen responde **204** con `Access-Control-Allow-Origin: *`. La prueba de bloqueo en navegador está hecha solo en local.
 
-## 5. Cómo se lo pedimos a la IA
-Formato del tema 5.1: rol, contexto, tarea y formato. Es la versión ordenada de lo pedido de palabra en clase.
-
-| Paso | Prompt | Por qué se pide así |
-|---|---|---|
-| Comprobar y planificar | «Actúa como desarrollador backend. API Express 5 en ESM con `helmet` y `express.json()`. Quiero que una web de otro origen pueda leer las respuestas. Antes de tocar nada: dime si `cors` ya está instalado y usado, cítame el tema del curso y propón el cambio mínimo. No abras `.env`.» | Obliga a mirar antes de instalar y a apoyarse en el curso |
-| Ejecutar | «Instala `cors`, impórtalo con `import` y aplícalo después de `helmet` y antes de las rutas. Los orígenes, en una variable de entorno. Un comentario con el porqué. No cambies nada más.» | Limita el alcance y fija el orden |
-| Comprobar | «Enséñame las cabeceras de una petición `OPTIONS` y de una con error desde otro origen, prepara la prueba en el navegador y dime qué no has probado.» | Instalado no es lo mismo que funcionando |
-
-## 6. Fuentes
+## 5. Fuentes
 Temas `middlewares_en_express.md` y `3.15-multer.md` del curso · [cors en Express](https://expressjs.com/en/resources/middleware/cors.html) · [CORS en MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)

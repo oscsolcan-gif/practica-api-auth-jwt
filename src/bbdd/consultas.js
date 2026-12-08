@@ -36,6 +36,11 @@ export const serviciosQueries = {
                           categoria = COALESCE($4, categoria)
                       WHERE id = $5
                       RETURNING *`,
+  updateServicePhotoById: `UPDATE servicios
+                           SET foto_url = $1,
+                               foto_id = $2
+                           WHERE id = $3
+                           RETURNING *`,
   deleteServiceById: `DELETE FROM servicios
                       WHERE id = $1
                       RETURNING *`
