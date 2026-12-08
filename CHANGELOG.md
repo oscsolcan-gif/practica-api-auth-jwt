@@ -2,6 +2,15 @@
 
 Las versiones siguen el [versionado semántico](https://semver.org/lang/es/).
 
+## 1.3.1 · 09-12-2026
+Corrección de la 1.3.0. No está desplegada.
+
+### Cambiado
+- **No es compatible con lo anterior:** en servicios, `POST` y `PUT` piden token y `DELETE` pide rol `admin`. `GET` sigue público.
+- La comprobación del token solo admite HS256.
+- Documentación y Swagger al día, y documentos de prompts en `docs/`.
+- Pruebas: las colecciones llevan el token y los casos 401 y 403 de servicios. 150 peticiones y 447 comprobaciones sin fallos con Newman, en local.
+
 ## 1.3.0 · 03-12-2026
 Práctica del tema 3.10. No está desplegada.
 

@@ -31,7 +31,9 @@ export const generateJWT = ({ uid, name, role }) =>
  * @method verifyJWT
  * @memberof module:utils/jwt
  */
-export const verifyJWT = (token) => jwt.verify(token, process.env.JWT_SECRET_KEY);
+// algorithms: solo se admite el algoritmo con el que se firma (HS256, el de jwt.sign por defecto)
+export const verifyJWT = (token) =>
+  jwt.verify(token, process.env.JWT_SECRET_KEY, { algorithms: ["HS256"] });
 
 /**
  * Envía el token en una cookie llamada "token".

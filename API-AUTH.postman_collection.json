@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "API-AUTH",
-    "description": "Usuario con JWT (tema 3.10, puntos 1 a 5). Se lanza entera y en orden. Necesita un admin: adminEmail con role 'admin' en la base de pruebas.",
+    "description": "Usuario con JWT (tema 3.10, puntos 1 a 5) y, en la carpeta 6, qué pide cada ruta que escribe servicios (401 y 403). Se lanza entera y en orden. Necesita un admin: adminEmail con role 'admin' en la base de pruebas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2137,6 +2137,639 @@
           }
         }
       ]
+    },
+    {
+      "name": "6 · Servicios protegidos",
+      "item": [
+        {
+          "name": "login del user (para el punto 6)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = Date.now();",
+                  "pm.collectionVariables.set(\"servA\", \"servA-\" + s);",
+                  "pm.collectionVariables.set(\"servNo\", \"servNo-\" + s);",
+                  "pm.collectionVariables.set(\"idS\", \"0\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"rol user\", () => pm.expect(pm.response.json().user.role).to.eql(\"user\"));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{raiz}}/api/auth",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{email}}\", \"password\": \"clave123\" }"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "GET público de servicios sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"cuantosServicios\", pm.response.json().data.length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST de servicio sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.servicio) {",
+                  "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
+                  "}",
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{servNo}}\", \"descripcion\": \"Servicio de prueba\"}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST de servicio con el token cambiado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.servicio) {",
+                  "  pm.sendRequest({ url: pm.variables.get(\"raiz\") + \"/api/v1/servicios/\" + r.servicio.id, method: \"DELETE\", header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"tokenAdmin\") } }, () => {});",
+                  "}",
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(pm.response.json().msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCambiado}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{servNo}}\", \"descripcion\": \"Servicio de prueba\"}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST malo de servicio sin token (401, no 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST malo de servicio con token de user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "los servicios rechazados no se han creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la base: sigue habiendo los mismos\", () => pm.expect(pm.response.json().data.length).to.eql(pm.collectionVariables.get(\"cuantosServicios\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "POST de servicio con Bearer de user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idS\", pm.response.json().servicio.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{servA}}\", \"descripcion\": \"Servicio de prueba\"}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT de servicio sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{servNo}}\"}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT de servicio con el token cambiado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(pm.response.json().msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCambiado}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{servNo}}\"}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "los PUT rechazados no han cambiado el servicio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la base: se llama servA\", () => pm.expect(pm.response.json().servicio.nombre).to.eql(pm.collectionVariables.get(\"servA\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "PUT de servicio con token de user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"precio\": 5}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE de servicio sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: No hay token en la petición\", () => pm.expect(pm.response.json().msg).to.eql(\"No hay token en la petición\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE de servicio con el token cambiado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensaje: Token no válido\", () => pm.expect(pm.response.json().msg).to.eql(\"Token no válido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCambiado}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE de servicio con Bearer de user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensaje: No tienes permisos de administrador\", () => pm.expect(pm.response.json().msg).to.eql(\"No tienes permisos de administrador\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE de servicio de user con id mal formado (403, no 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensaje: No tienes permisos de administrador\", () => pm.expect(pm.response.json().msg).to.eql(\"No tienes permisos de administrador\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/abc"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "los DELETE rechazados no han borrado el servicio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "login de user (deja su cookie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"rol user\", () => pm.expect(pm.response.json().user.role).to.eql(\"user\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{raiz}}/api/auth",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{email}}\", \"password\": \"clave123\" }"
+            }
+          }
+        },
+        {
+          "name": "DELETE de servicio de user solo con la cookie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensaje: No tienes permisos de administrador\", () => pm.expect(pm.response.json().msg).to.eql(\"No tienes permisos de administrador\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          }
+        },
+        {
+          "name": "DELETE de servicio con Bearer de admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "DELETE de servicio repetido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{raiz}}/api/v1/servicios/{{idS}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -2206,6 +2839,22 @@
     },
     {
       "key": "cuantos",
+      "value": ""
+    },
+    {
+      "key": "servA",
+      "value": ""
+    },
+    {
+      "key": "servNo",
+      "value": ""
+    },
+    {
+      "key": "idS",
+      "value": ""
+    },
+    {
+      "key": "cuantosServicios",
       "value": ""
     }
   ]

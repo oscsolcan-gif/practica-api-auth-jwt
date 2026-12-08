@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de servicios, productos y usuarios",
-    "version": "1.3.0",
-    "description": "API REST con Node.js, Express y PostgreSQL. Los datos se validan con express-validator. La 1.3.0 añade usuarios con JWT (práctica 3.10): ver productos es público, crear y editar pide un token y borrar pide el rol admin. Para probar las rutas protegidas desde aquí: haz login, copia el token y pégalo en Authorize. Los servicios siguen sin inicio de sesión. La 1.3.0 no está desplegada: la API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios."
+    "version": "1.3.1",
+    "description": "API REST con Node.js, Express y PostgreSQL. Los datos se validan con express-validator. La 1.3 añade usuarios con JWT (práctica 3.10): en servicios y productos, consultar es público, crear y editar pide un token y borrar pide el rol admin. Para probar las rutas protegidas desde aquí: haz login, copia el token y pégalo en Authorize. La 1.3.1 no está desplegada: la API publicada en https://practica-api-postgresql.vercel.app es la 1.1.0 y no tiene usuarios."
   },
   "servers": [
     {
@@ -90,7 +90,7 @@
           "Servicios"
         ],
         "operationId": "createService",
-        "summary": "Crear un servicio",
+        "summary": "Crear un servicio (pide token)",
         "requestBody": {
           "required": true,
           "content": {
@@ -196,6 +196,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Ya hay uno con ese nombre",
             "content": {
@@ -224,7 +238,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/servicios/{id}": {
@@ -334,7 +356,7 @@
           "Servicios"
         ],
         "operationId": "updateServiceById",
-        "summary": "Editar un servicio",
+        "summary": "Editar un servicio (pide token)",
         "description": "Solo cambia los campos que se envían.",
         "parameters": [
           {
@@ -432,6 +454,20 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -474,14 +510,22 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
           "Servicios"
         ],
         "operationId": "deleteServiceById",
-        "summary": "Eliminar un servicio",
+        "summary": "Eliminar un servicio (solo admin)",
         "description": "Devuelve lo que se ha borrado.",
         "parameters": [
           {
@@ -548,6 +592,34 @@
               }
             }
           },
+          "401": {
+            "description": "Sin token, o token no válido o caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No hay token en la petición"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El token es bueno pero el rol no es admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "ok": false,
+                  "msg": "No tienes permisos de administrador"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No hay nada con ese id",
             "content": {
@@ -576,7 +648,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/productos": {
