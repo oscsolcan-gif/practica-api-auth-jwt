@@ -100,12 +100,14 @@ Cómo lanzar las colecciones: [README](../README.md#pruebas).
 ## 7. Versión 1.4.0: subida de la foto
 Cómo lanzar las colecciones: [README](../README.md#pruebas). Los archivos de prueba están en `pruebas/archivos/`.
 
-09-12-2026, con Newman 6.2.3 sobre una base local desechable que se borra al terminar. **Cloudinary está simulado en el propio equipo:** la subida contra la cuenta real todavía no se ha ejecutado.
+09-12-2026, con Newman 6.2.3 sobre una base local desechable que se borra al terminar. Las colecciones se lanzaron dos veces: con Cloudinary simulado en el propio equipo y **contra una cuenta real de Cloudinary** (plan gratuito, credencial solo en el `.env`). Las dos veces, el mismo resultado:
 
 | Colección | Peticiones | Pruebas | Fallos |
 |---|---|---|---|
 | `API-AUTH` | 79 | 152 | 0 |
 | `API-SERVICIOS-PRODUCTOS` | 89 | 351 | 0 |
+
+Con la cuenta real, al terminar no quedó ningún servicio ni producto en la base: las colecciones borran lo que crean, y con el servicio se borra su foto.
 
 | Caso, con Cloudinary simulado | Esperado | Resultado |
 |---|---|---|
